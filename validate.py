@@ -40,21 +40,88 @@ def _utf8():
 
 def font_files():
     if sys.platform == "win32":
+        import os
         import winreg
+        import glob as _glob
 
-        key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+        files = set()
+
+        # 1) HKLM system fonts registry (paths relative to C:\Windows\Fonts)
         fonts_dir = r"C:\Windows\Fonts"
-        files = []
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as hk:
-            i = 0
-            while True:
-                try:
-                    _, file, _ = winreg.EnumValue(hk, i)
-                except OSError:
-                    break
-                i += 1
-                files.append(file if ":" in file else fonts_dir + "\\" + file)
-        return files
+        key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as hk:
+                i = 0
+                while True:
+                    try:
+                        _, file, _ = winreg.EnumValue(hk, i)
+                    except OSError:
+                        break
+                    i += 1
+                    files.add(file if ":" in file else fonts_dir + "\\" + file)
+        except OSError:
+            pass
+
+        # 2) User-level font directories (Store/user-installed fonts are NOT in
+        #    C:\Windows\Fonts). These are the fonts queryLocalFonts() also lists.
+        for user_dir in (
+            os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\Windows\Fonts"),
+            os.path.expandvars(r"%LOCALAPPDATA%\Fonts"),
+        ):
+            if os.path.isdir(user_dir):
+                for ext in ("*.ttf", "*.ttc", "*.otf", "*.woff", "*.woff2"):
+                    files.update(_glob.glob(os.path.join(user_dir, ext)))
+
+        # 3) Per-user (HKCU) font registry: fonts installed per-user (not HKLM)
+        #    plus sub-keys holding app fonts (Cascadia via Terminal, etc.). Values
+        #    may be absolute paths or bare file names (resolved against Fonts dir).
+        def _scan_registry(hkey, base_key):
+            try:
+                with winreg.OpenKey(hkey, base_key) as hk:
+                    i = 0
+                    while True:
+                        try:
+                            _, val, _ = winreg.EnumValue(hk, i)
+                        except OSError:
+                            break
+                        i += 1
+                        if isinstance(val, str) and val.lower().endswith(
+                            (".ttf", ".otc", ".ttc", ".otf", ".woff", ".woff2")
+                        ):
+                            files.add(val if ":" in val else fonts_dir + "\\" + val)
+                    # enumerate sub-keys (app-specific font dirs)
+                    j = 0
+                    while True:
+                        try:
+                            sub_name = winreg.EnumKey(hk, j)
+                        except OSError:
+                            break
+                        j += 1
+                        try:
+                            with winreg.OpenKey(hk, sub_name) as sub:
+                                k = 0
+                                while True:
+                                    try:
+                                        _, val, _ = winreg.EnumValue(sub, k)
+                                    except OSError:
+                                        break
+                                    k += 1
+                                    if isinstance(val, str) and val.lower().endswith(
+                                        (".ttf", ".otc", ".ttc", ".otf", ".woff", ".woff2")
+                                    ):
+                                        files.add(val if ":" in val else fonts_dir + "\\" + val)
+                        except OSError:
+                            pass
+            except OSError:
+                pass
+
+        _scan_registry(winreg.HKEY_LOCAL_MACHINE, key)  # covers HKLM sub-keys too
+        _scan_registry(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows NT\CurrentVersion\Fonts",
+        )
+
+        return [f for f in files if os.path.exists(f)]
     # macOS/Linux: fontconfig.
     try:
         import subprocess
