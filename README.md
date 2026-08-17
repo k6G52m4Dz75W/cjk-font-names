@@ -6,6 +6,13 @@
 
 ## 更新日志
 
+### v1.4 — 2026-08-17
+- **修复：遍历 `.ttc`/`.otc` 集合内的每一个字体。** `all_families()` 改用
+  `TTCollection`，不再漏掉索引 0 之后的字体（如 Cambria Math、微软雅黑 UI、
+  MS PGothic、MingLiU_ExtB）。映射表增至 **161** 条。
+- **支持 WOFF / WOFF2。** 压缩格式不能 lazy 读取，已回退为非 lazy
+  `TTFont`。六种格式全部覆盖：TTF、OTF、TTC、OTC、WOFF、WOFF2。
+
 ### v1.3 — 2026-08-17
 - **扫描方正"字加"下载目录 `%APPDATA%\founderfont`。** 该目录下的字体用
   **URL 编码的文件名、无扩展名**存放，按名字扫描看不见；现在会解析其中每个
@@ -103,8 +110,8 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | AR PL UMing CN | 文鼎明体 |  |
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
 | Alibaba Health Font 2.0 CN | 阿里健康体 2.0 中文 |  |
-| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R |  |
-| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B |  |
+| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R | ✅ |
+| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
@@ -206,6 +213,7 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | LiSu | 隶书 | ✅ |
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
+| MS PGothic | ＭＳ Ｐゴシック | ✅ |
 | Malgun Gothic | 맑은 고딕 | ✅ |
 | Malgun Gothic Semilight | 맑은 고딕 Semilight | ✅ |
 | Meiryo | メイリオ |  |
@@ -216,11 +224,14 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | Microsoft YaHei | 微软雅黑 | ✅ |
 | Microsoft YaHei Light | 微软雅黑 Light | ✅ |
 | MingLiU-ExtB | 細明體-ExtB | ✅ |
-| NSimSun | 新宋体 |  |
+| MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
+| MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
+| NSimSun | 新宋体 | ✅ |
 | Noto Sans CJK SC | 思源黑体 |  |
 | Noto Sans SC | 思源黑体（Noto Sans SC） |  |
 | Noto Serif CJK SC | 思源宋体 |  |
 | Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PMingLiU-ExtB | 新細明體-ExtB | ✅ |
 | PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PingFang SC | 苹方 |  |
 | PingFang TC | 苹方（繁体） |  |

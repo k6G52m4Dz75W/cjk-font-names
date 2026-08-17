@@ -7,6 +7,15 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.4 — 2026-08-17
+- **Fix: enumerate every face in a `.ttc`/`.otc` collection.** `all_families()`
+  now uses `TTCollection`, so faces beyond index 0 are no longer missed
+  (e.g. Cambria Math, Microsoft YaHei UI, MS PGothic, MingLiU_ExtB). Map now
+  **161** entries.
+- **WOFF / WOFF2 support.** Compressed formats can't be read lazily; fall back
+  to non-lazy `TTFont`. All six formats are now covered: TTF, OTF, TTC, OTC,
+  WOFF, WOFF2.
+
 ### v1.3 — 2026-08-17
 - **Scan 方正字加 download dir `%APPDATA%\founderfont`.** It stores fonts under
   URL-encoded file names with no extension, so they were invisible to a
@@ -111,8 +120,8 @@ Windows, macOS and Linux to collect each platform's localized names.
 | AR PL UMing CN | 文鼎明体 |  |
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
 | Alibaba Health Font 2.0 CN | 阿里健康体 2.0 中文 |  |
-| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R |  |
-| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B |  |
+| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R | ✅ |
+| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
@@ -214,6 +223,7 @@ Windows, macOS and Linux to collect each platform's localized names.
 | LiSu | 隶书 | ✅ |
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
+| MS PGothic | ＭＳ Ｐゴシック | ✅ |
 | Malgun Gothic | 맑은 고딕 | ✅ |
 | Malgun Gothic Semilight | 맑은 고딕 Semilight | ✅ |
 | Meiryo | メイリオ |  |
@@ -224,11 +234,14 @@ Windows, macOS and Linux to collect each platform's localized names.
 | Microsoft YaHei | 微软雅黑 | ✅ |
 | Microsoft YaHei Light | 微软雅黑 Light | ✅ |
 | MingLiU-ExtB | 細明體-ExtB | ✅ |
-| NSimSun | 新宋体 |  |
+| MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
+| MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
+| NSimSun | 新宋体 | ✅ |
 | Noto Sans CJK SC | 思源黑体 |  |
 | Noto Sans SC | 思源黑体（Noto Sans SC） |  |
 | Noto Serif CJK SC | 思源宋体 |  |
 | Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PMingLiU-ExtB | 新細明體-ExtB | ✅ |
 | PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PingFang SC | 苹方 |  |
 | PingFang TC | 苹方（繁体） |  |

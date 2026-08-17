@@ -156,18 +156,24 @@ def font_files():
 
 def all_families(path):
     """Yield (english_family, localized_family) for EVERY font in the file —
-    a .ttc collection may hold several fonts, and queryLocalFonts() lists each
-    of them, so only reading fontNumber=0 would miss the others."""
+    a .ttc/.otc collection may hold several faces, and queryLocalFonts() lists
+    each of them, so only reading fontNumber=0 would miss the others."""
     try:
-        num = TTFont(path, lazy=True).reader.numFonts
+        from fontTools.ttLib import TTCollection
+        coll = TTCollection(path, lazy=True)
+        fonts = list(coll.fonts)
     except Exception:
-        num = 1
-    for i in range(num):
+        # single-face file: plain TTFont. WOFF/WOFF2 are compressed and do not
+        # support lazy reading, so retry non-lazy.
         try:
-            f = TTFont(path, fontNumber=i, lazy=True)
+            fonts = [TTFont(path, fontNumber=0, lazy=True)]
         except Exception:
-            continue
+            try:
+                fonts = [TTFont(path, fontNumber=0, lazy=False)]
+            except Exception:
+                return
 
+    for f in fonts:
         def get(name_id, lang=None):
             for rec in f["name"].names:
                 if rec.nameID == name_id and (lang is None or rec.langID == lang):
