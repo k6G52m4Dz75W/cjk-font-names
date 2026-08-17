@@ -7,6 +7,9 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.2.1 — 2026-08-17
+- Map table synced to **143** entries / **62** validated (was stale at 124/43).
+
 ### v1.2 — 2026-08-17
 - **Fix: enumerate every font inside a `.ttc` collection.** `validate.py` only
   read `fontNumber=0`, so faces later in a multi-font TTC were silently missed
@@ -96,26 +99,39 @@ Windows, macOS and Linux to collect each platform's localized names.
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
 | Batang | 바탕 |  |
+| Coca-Cola Care Font KaiTi | 可口可乐在乎体 楷体 | ✅ |
 | DengXian | 等线 | ✅ |
 | DengXian Light | 等线 Light | ✅ |
+| FZBangShuXingS-R-GB | 方正榜书行简体 | ✅ |
 | FZBoYaKanSongK | 方正博雅刊宋_GBK | ✅ |
+| FZCangYanHeiS | 方正苍颜黑 简 | ✅ |
+| FZCaoYuanTiS | 方正草原体 简 | ✅ |
 | FZChaoCuHei-M10S | 方正超粗黑简体 | ✅ |
 | FZCuHeiSongS-B-GB | 方正粗黑宋简体 | ✅ |
+| FZCuQian-M17S | 方正粗倩简体 | ✅ |
 | FZCuYuan-M03 | 方正粗圆简体 |  |
 | FZDaHei-B02S | 方正大黑简体 |  |
+| FZFW Qing Yin TiS E | 方正FW轻吟体 简 E | ✅ |
+| FZFWMaDiSiTiS Thin | 方正FW马蒂斯体 简 Thin | ✅ |
 | FZFangSong-Z02 | 方正仿宋简体 |  |
 | FZFeiFanTiS Light | 方正非凡体简体 Light | ✅ |
 | FZFeiHongHeiS SemiBold | 方正飞虹黑 简 SemiBold | ✅ |
-| FZHei-B01 | 方正黑体简体 |  |
+| FZHei-B01 | 方正黑体_GBK | ✅ |
 | FZHuPo-M04S | 方正琥珀简体 |  |
 | FZHuaSiKeXianTiS Medium | 方正华思刻线体 简 Medium | ✅ |
+| FZJunTiS | 方正筠体 简 | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
 | FZLanTingYuan-R-GBK | 方正兰亭圆_GBK | ✅ |
 | FZLanTingYuanS-EB-GB | 方正兰亭圆简体_大 | ✅ |
 | FZLiBian-S02S | 方正隶变简体 |  |
 | FZLiShu-S01S | 方正隶书简体 |  |
 | FZMeiHei-M07S | 方正美黑简体 |  |
+| FZQingYanSongS | 方正轻妍宋 简 | ✅ |
+| FZQuYuanS Bold | 方正趣圆简体 Bold | ✅ |
+| FZRouSongS Medium | 方正柔宋 简 Medium | ✅ |
 | FZRuiZhengHeiS-B-GB | 方正锐正黑简体_粗 | ✅ |
+| FZRunYuYuanSongS | 方正润玉圆宋 简 | ✅ |
+| FZSJ-QINGYAXK | 晴雅行楷 | ✅ |
 | FZShengShiKaiShuS-B-GB | 方正盛世楷书简体_粗 | ✅ |
 | FZShengShiKaiShuS-DB-GB | 方正盛世楷书简体_中 | ✅ |
 | FZShuSong-Z01 | 方正书宋简体 |  |
@@ -123,6 +139,7 @@ Windows, macOS and Linux to collect each platform's localized names.
 | FZShuiZhu-M08S | 方正水柱简体 |  |
 | FZSong | 方正宋三简体 |  |
 | FZSongHei-B07S | 方正宋黑简体 |  |
+| FZWangXiZhiXingShuJF | 方正王羲之行书 简繁 | ✅ |
 | FZWeiBei-S03S | 方正魏碑简体 |  |
 | FZXiDengXian-Z06S | 方正细等线简体 |  |
 | FZXiYuan-M01S | 方正细圆简体 |  |
@@ -131,8 +148,13 @@ Windows, macOS and Linux to collect each platform's localized names.
 | FZYaHei | 方正雅黑 |  |
 | FZYaoTi | 方正姚体 | ✅ |
 | FZYaoti | 方正姚体 |  |
+| FZZJ-AQWYTJW | 方正字迹-阿庆文雅体 简 | ✅ |
+| FZZJ-XRSXTJW | 方正字迹-夏日手写体 简 | ✅ |
+| FZZJ-YRXFTJW | 方正字迹-依然侠风体 简 | ✅ |
+| FZZhunYuan-M02 | 方正准圆_GBK | ✅ |
 | FZZhunYuan-M02S | 方正准圆简体 |  |
 | FZZongYi-M05S | 方正综艺简体 |  |
+| FZZuanShiTiJF DemiBold | 方正钻石体 简繁 DemiBold | ✅ |
 | FangSong | 仿宋 | ✅ |
 | FangSong_GB2312 | 仿宋_GB2312 |  |
 | Gulim | 굴림 |  |
