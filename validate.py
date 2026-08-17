@@ -121,6 +121,20 @@ def font_files():
             r"Software\Microsoft\Windows NT\CurrentVersion\Fonts",
         )
 
+        # 4) Extra user-configured font directories. Third-party font managers
+        #    (e.g. 方正字加 / FounderType) keep fonts in their own folders that
+        #    are NOT registered in the standard Fonts keys. Add more by setting
+        #    the CJK_FONT_EXTRA_DIRS env var (semicolon-separated).
+        extra_dirs = list(
+            filter(None, os.environ.get("CJK_FONT_EXTRA_DIRS", "").split(";"))
+        )
+        extra_dirs.append(r"C:\zijia\Font")  # 方正字加 default font dir
+        extra_dirs.append(r"C:\zijia\MyFont")
+        for ed in extra_dirs:
+            if os.path.isdir(ed):
+                for ext in ("*.ttf", "*.ttc", "*.otf", "*.woff", "*.woff2"):
+                    files.update(_glob.glob(os.path.join(ed, ext)))
+
         return [f for f in files if os.path.exists(f)]
     # macOS/Linux: fontconfig.
     try:
