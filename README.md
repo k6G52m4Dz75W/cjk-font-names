@@ -6,6 +6,13 @@
 
 ## 更新日志
 
+### v1.2.2 — 2026-08-17
+- **修复：带字重的 key 与 `queryLocalFonts()` 返回不一致。** 对单字重字体，
+  `queryLocalFonts()` 返回的家族名**不带字重后缀**——例如钻石体枚举为
+  `FZZuanShiTiJF`，而非 `FZZuanShiTiJF DemiBold`。为 6 个字加字体补充了去掉
+  字重的 base key（钻石体、FW马蒂斯体、非凡体、飞虹黑、华思刻线体、趣圆、
+  柔宋）。映射表现在 **151** 条。
+
 ### v1.2.1 — 2026-08-17
 - 字体表同步至 **143** 条 / **62** validated（此前停留在 124/43 的旧数据）。
 
@@ -105,12 +112,16 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | FZCuYuan-M03 | 方正粗圆简体 |  |
 | FZDaHei-B02S | 方正大黑简体 |  |
 | FZFW Qing Yin TiS E | 方正FW轻吟体 简 E | ✅ |
+| FZFWMaDiSiTiS | 方正FW马蒂斯体 简 |  |
 | FZFWMaDiSiTiS Thin | 方正FW马蒂斯体 简 Thin | ✅ |
 | FZFangSong-Z02 | 方正仿宋简体 |  |
+| FZFeiFanTiS | 方正非凡体简体 |  |
 | FZFeiFanTiS Light | 方正非凡体简体 Light | ✅ |
+| FZFeiHongHeiS | 方正飞虹黑 简 |  |
 | FZFeiHongHeiS SemiBold | 方正飞虹黑 简 SemiBold | ✅ |
 | FZHei-B01 | 方正黑体_GBK | ✅ |
 | FZHuPo-M04S | 方正琥珀简体 |  |
+| FZHuaSiKeXianTiS | 方正华思刻线体 简 |  |
 | FZHuaSiKeXianTiS Medium | 方正华思刻线体 简 Medium | ✅ |
 | FZJunTiS | 方正筠体 简 | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
@@ -120,7 +131,9 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | FZLiShu-S01S | 方正隶书简体 |  |
 | FZMeiHei-M07S | 方正美黑简体 |  |
 | FZQingYanSongS | 方正轻妍宋 简 | ✅ |
+| FZQuYuanS | 方正趣圆简体 |  |
 | FZQuYuanS Bold | 方正趣圆简体 Bold | ✅ |
+| FZRouSongS | 方正柔宋 简 |  |
 | FZRouSongS Medium | 方正柔宋 简 Medium | ✅ |
 | FZRuiZhengHeiS-B-GB | 方正锐正黑简体_粗 | ✅ |
 | FZRunYuYuanSongS | 方正润玉圆宋 简 | ✅ |
@@ -144,9 +157,11 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | FZZJ-AQWYTJW | 方正字迹-阿庆文雅体 简 | ✅ |
 | FZZJ-XRSXTJW | 方正字迹-夏日手写体 简 | ✅ |
 | FZZJ-YRXFTJW | 方正字迹-依然侠风体 简 | ✅ |
+| FZZUANSTJF_ZHONG--GBK1-0 | 方正钻石体 简繁 DemiBold |  |
 | FZZhunYuan-M02 | 方正准圆_GBK | ✅ |
 | FZZhunYuan-M02S | 方正准圆简体 |  |
 | FZZongYi-M05S | 方正综艺简体 |  |
+| FZZuanShiTiJF | 方正钻石体 简繁 |  |
 | FZZuanShiTiJF DemiBold | 方正钻石体 简繁 DemiBold | ✅ |
 | FangSong | 仿宋 | ✅ |
 | FangSong_GB2312 | 仿宋_GB2312 |  |
