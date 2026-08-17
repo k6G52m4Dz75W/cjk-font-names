@@ -4,6 +4,22 @@
 
 一份从英文字体**家族名（family name）**到本地化（**中文/日文/韩文**）显示名的映射表。
 
+## 更新日志
+
+### v1.1 — 2026-08-17
+- `validate.py` 现在枚举 `queryLocalFonts()` 报告的**全部** Windows 字体来源，
+  不再只扫 `C:\Windows\Fonts`：用户级目录
+  （`%LOCALAPPDATA%\Microsoft\Windows\Fonts`、`%LOCALAPPDATA%\Fonts`）以及
+  **HKCU 每用户注册表 + 应用子键**（Terminal 的 Cascadia、Office 字体等）。
+  配合 `--add` 可作为跨平台生成器。
+- 映射表增至 **124** 条、`_validated` 增至 **43** —— 新增方正博雅刊宋
+  （`FZBoYaKanSongK`）、方正超粗黑简体、方正兰亭圆_GBK、方正盛世楷书简体等。
+- **修复** `FZHei-B01` → 方正黑体_GBK（原为方正黑体简体）。
+
+### v1.0 — 2026-08-17
+- 初始 `cjk-font-names.json`（114 条）含 `_validated` 溯源列表；`validate.py`
+  用 fonttools 对照本机字体校验（`--add` 自动补缺失中文字体）；双语 README。
+
 ## 缘起
 
 它之所以存在，是因为 Web 的 [Local Font Access
@@ -238,10 +254,6 @@ React Native JS ┴──────────────► 原生字体扫
 
 - [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
-
-## 更新日志
-
-见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 

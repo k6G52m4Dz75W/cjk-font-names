@@ -5,6 +5,23 @@
 A mapping from English font **family names** to localized
 (**Chinese/Japanese/Korean**) display names for CJK fonts.
 
+## Changelog
+
+### v1.1 — 2026-08-17
+- `validate.py` enumerates **all** Windows font sources `queryLocalFonts()`
+  reports, not just `C:\Windows\Fonts`: per-user dirs
+  (`%LOCALAPPDATA%\Microsoft\Windows\Fonts`, `%LOCALAPPDATA%\Fonts`) and the
+  **HKCU per-user registry + app sub-keys** (Cascadia via Terminal, Office, …).
+  Acts as a cross-platform generator with `--add`.
+- Map grows to **124** entries, `_validated` to **43** — adds 方正博雅刊宋
+  (`FZBoYaKanSongK`), 方正超粗黑简体, 方正兰亭圆_GBK, 方正盛世楷书简体, etc.
+- **Fixed** `FZHei-B01` → 方正黑体_GBK (was 方正黑体简体).
+
+### v1.0 — 2026-08-17
+- Initial `cjk-font-names.json` (114 entries) with a `_validated` provenance
+  list; `validate.py` validates the map against installed fonts via fonttools
+  (`--add` appends missing CJK fonts); bilingual READMEs.
+
 ## Origin
 
 It exists because the Web [Local Font Access
@@ -244,10 +261,6 @@ though published tables list the Simplified 微软正黑 — validated wins.
 
 - [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
