@@ -133,31 +133,39 @@ def font_files():
         return []
 
 
-def en_and_local_family(path):
-    """Return (english_family, localized_family) or (None, None)."""
+def all_families(path):
+    """Yield (english_family, localized_family) for EVERY font in the file —
+    a .ttc collection may hold several fonts, and queryLocalFonts() lists each
+    of them, so only reading fontNumber=0 would miss the others."""
     try:
-        f = TTFont(path, fontNumber=0, lazy=True)
+        num = TTFont(path, lazy=True).reader.numFonts
     except Exception:
-        return None, None
+        num = 1
+    for i in range(num):
+        try:
+            f = TTFont(path, fontNumber=i, lazy=True)
+        except Exception:
+            continue
 
-    def get(name_id, lang=None):
-        for rec in f["name"].names:
-            if rec.nameID == name_id and (lang is None or rec.langID == lang):
-                try:
-                    return rec.toUnicode().strip()
-                except Exception:
-                    continue
-        return None
+        def get(name_id, lang=None):
+            for rec in f["name"].names:
+                if rec.nameID == name_id and (lang is None or rec.langID == lang):
+                    try:
+                        return rec.toUnicode().strip()
+                    except Exception:
+                        continue
+            return None
 
-    en = get(1, 0x409) or get(1)
-    loc = None
-    for lid in LOCALE_IDS:
-        loc = get(1, lid)
-        if loc:
-            break
-    if loc is None:
-        loc = get(1)
-    return en, loc
+        en = get(1, 0x409) or get(1)
+        loc = None
+        for lid in LOCALE_IDS:
+            loc = get(1, lid)
+            if loc:
+                break
+        if loc is None:
+            loc = get(1)
+        if en or loc:
+            yield en, loc
 
 
 def main() -> int:
@@ -181,16 +189,16 @@ def main() -> int:
     mismatches = []
     missing = {}
     for p in files:
-        en, loc = font_names(p)
-        if not (en and loc and CJK.search(loc)):
-            continue
-        if en in data:
-            if data[en] != loc:
-                mismatches.append(f"{en}: map='{data[en]}' system='{loc}'")
-            else:
-                validated.add(en)
-        elif CJK.search(en) or loc != en:
-            missing.setdefault(en, loc)
+        for en, loc in all_families(p):
+            if not (en and loc and CJK.search(loc)):
+                continue
+            if en in data:
+                if data[en] != loc:
+                    mismatches.append(f"{en}: map='{data[en]}' system='{loc}'")
+                else:
+                    validated.add(en)
+            elif CJK.search(en) or loc != en:
+                missing.setdefault(en, loc)
 
     problems = 0
     if mismatches:
@@ -231,10 +239,6 @@ def _dump(data: dict, validated: set) -> str:
     out = dict(sorted(data.items()))
     out["_validated"] = sorted(validated)
     return json.dumps(out, ensure_ascii=False, indent=2)
-
-
-# aliased for readability in main loop
-font_names = en_and_local_family
 
 
 if __name__ == "__main__":
