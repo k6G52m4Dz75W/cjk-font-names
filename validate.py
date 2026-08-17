@@ -19,6 +19,7 @@ Usage:
 """
 import argparse
 import json
+import json
 import re
 import sys
 from pathlib import Path
@@ -141,6 +142,23 @@ def font_files():
                     fp = os.path.join(ed, fn)
                     if os.path.isfile(fp):
                         files.add(fp)
+
+        # 5) 方正字加 activation manifest: authoritative id -> path -> font_name.
+        #    Paths it lists are guaranteed fonts (even extension-less/encoded).
+        act = os.path.join(
+            os.path.expandvars(r"%APPDATA%\founderfont\activation"),
+            "activation.json",
+        )
+        if os.path.isfile(act):
+            try:
+                with open(act, encoding="utf-8") as f:
+                    act_fonts = json.load(f).get("fonts", [])
+                for item in act_fonts:
+                    p = item.get("path")
+                    if p and os.path.isfile(p):
+                        files.add(p)
+            except Exception:
+                pass
 
         return [f for f in files if os.path.exists(f)]
     # macOS/Linux: fontconfig.
