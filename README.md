@@ -6,6 +6,13 @@
 
 ## 更新日志
 
+### v1.5 — 2026-08-17
+- **读取方正"字加" `activation.json` 作为权威字体来源。** 位于
+  `%APPDATA%\founderfont\activation\activation.json` 的清单记录了每个已激活
+  字加字体的 id → font_name → 文件路径。其中列出的路径必然是字体（即使无扩展名
+  /URL 编码），已并入枚举。（这些混淆文件名是 base64(MD5 类哈希) + URL 编码——
+  不值得破解；清单才是真正的权威来源。）
+
 ### v1.4 — 2026-08-17
 - **修复：遍历 `.ttc`/`.otc` 集合内的每一个字体。** `all_families()` 改用
   `TTCollection`，不再漏掉索引 0 之后的字体（如 Cambria Math、微软雅黑 UI、
@@ -97,6 +104,11 @@ Windows 上枚举与 `queryLocalFonts()` 报告的范围保持一致：
 3. **HKCU 每用户注册表 + 应用子键** — 每用户安装的字体及应用内置字体
    （例如 Windows Terminal 的 Cascadia、Office 字体）。值可能是绝对路径，
    也可能是相对于 Fonts 目录的文件名。
+4. **第三方字体管理软件** — 例如方正"字加"把字体放在 `C:\zijia\Font` 和
+   `%APPDATA%\founderfont`（后者为 URL 编码、无扩展名的文件名）。可用
+   `CJK_FONT_EXTRA_DIRS` 追加其他位置。
+5. **方正"字加" `activation.json`** — 已激活字体的权威清单
+   （id → font_name → 路径），其路径一并并入枚举。
 
 macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨平台上是
 完全一致的——所以它同时也是一个**生成器**：在 Windows、macOS、Linux 上各跑一次，

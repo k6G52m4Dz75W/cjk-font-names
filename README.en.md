@@ -7,6 +7,15 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.5 — 2026-08-17
+- **Read 方正字加 `activation.json` as an authoritative font source.** The
+  manifest at `%APPDATA%\founderfont\activation\activation.json` maps every
+  activated 字加 font's id → font_name → file path. Its paths are guaranteed
+  fonts even when extension-less / URL-encoded, so they're unioned into the
+  enumeration. (The obfuscated file names are base64 of an MD5-like hash +
+  URL-encoding — not worth decrypting; the manifest is the real source of
+  truth.)
+
 ### v1.4 — 2026-08-17
 - **Fix: enumerate every face in a `.ttc`/`.otc` collection.** `all_families()`
   now uses `TTCollection`, so faces beyond index 0 are no longer missed
@@ -107,6 +116,11 @@ On Windows the enumerator mirrors everything `queryLocalFonts()` reports:
 3. **HKCU per-user registry + app sub-keys** — fonts installed per-user and
    app-bundled fonts (e.g. Cascadia via Windows Terminal, Office fonts). Values
    may be absolute paths or bare file names resolved against the Fonts dir.
+4. **Third-party font managers** — e.g. 方正字加 keeps fonts in `C:\zijia\Font`
+   and `%APPDATA%\founderfont` (the latter under URL-encoded, extension-less
+   names). Overridable via `CJK_FONT_EXTRA_DIRS`.
+5. **方正字加 `activation.json`** — the authoritative manifest of activated
+   fonts (id → font_name → path); its paths are unioned in.
 
 macOS/Linux use fontconfig (`fc-list`). Reading the name table is identical
 cross-platform via fonttools — so this doubles as a **generator**: run it on
