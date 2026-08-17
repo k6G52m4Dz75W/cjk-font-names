@@ -1,0 +1,220 @@
+# cjk-font-names
+
+[English](README.en.md) | **中文**
+
+一份从英文字体**家族名（family name）**到本地化（**中文/日文/韩文**）显示名的映射表。
+
+## 缘起
+
+它之所以存在，是因为 Web 的 [Local Font Access
+API](https://developer.mozilla.org/en-US/docs/Web/API/Window/queryLocalFonts)
+（`queryLocalFonts()`）无论系统语言如何，只返回字体的*英文*家族名——所以中文界面
+无法把 `SimSun` 显示成"宋体"。
+
+## 文件
+
+- `cjk-font-names.json` — 映射数据（`{ "Family": "本地化名", ... }`）。
+- `validate.py` — **基于本机真实安装的字体校验映射表**，用 `fonttools` 读取每个
+  字体的 `name` 表。
+
+## validate.py
+
+对每个已安装字体，读取其英文家族名（nameID 1, en）和本地化家族名（nameID 1,
+zh/ja/ko），然后：
+
+1. 校验：凡是映射表里有的 key（且本机已安装），其 value 必须和系统 name 表一致
+   ——能抓出错配（例如 `Yu Gothic` → 游黑体，系统实为"游ゴシック"）。
+2. 报告：本机已安装、但映射表**缺失**的中文字体；用 `--add` 可自动补入。
+
+```bash
+pip install fonttools
+
+# 检查，并从系统字体自动扩充映射表
+python validate.py cjk-font-names.json
+python validate.py cjk-font-names.json --add
+```
+
+字体枚举因平台而异（Windows 注册表，macOS/Linux 用 fontconfig），但读取 name 表
+经 fonttools 在**跨平台上是完全一致**的——所以它同时也是一个**生成器**：在
+Windows、macOS、Linux 上各跑一次，即可汇总各平台的本地化名。
+
+
+## 字体表
+| 英文名 | 本地化名 | 已验证 |
+|---|---|---|
+| AR PL UKai CN | 文鼎楷体 |  |
+| AR PL UMing CN | 文鼎明体 |  |
+| Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
+| Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Baoli SC | 报隶（简体） |  |
+| Batang | 바탕 |  |
+| DengXian | 等线 | ✅ |
+| DengXian Light | 等线 Light | ✅ |
+| FZCuHeiSongS-B-GB | 方正粗黑宋简体 | ✅ |
+| FZCuYuan-M03 | 方正粗圆简体 |  |
+| FZDaHei-B02S | 方正大黑简体 |  |
+| FZFangSong-Z02 | 方正仿宋简体 |  |
+| FZHei-B01 | 方正黑体简体 |  |
+| FZHuPo-M04S | 方正琥珀简体 |  |
+| FZKai-Z03 | 方正楷体简体 |  |
+| FZLiBian-S02S | 方正隶变简体 |  |
+| FZLiShu-S01S | 方正隶书简体 |  |
+| FZMeiHei-M07S | 方正美黑简体 |  |
+| FZShuSong-Z01 | 方正书宋简体 |  |
+| FZShuTi | 方正舒体 | ✅ |
+| FZShuiZhu-M08S | 方正水柱简体 |  |
+| FZSong | 方正宋三简体 |  |
+| FZSongHei-B07S | 方正宋黑简体 |  |
+| FZWeiBei-S03S | 方正魏碑简体 |  |
+| FZXiDengXian-Z06S | 方正细等线简体 |  |
+| FZXiYuan-M01S | 方正细圆简体 |  |
+| FZXiaoBiaoSong-B05S | 方正小标宋简体 |  |
+| FZXingKai-S04 | 方正行楷简体 |  |
+| FZYaHei | 方正雅黑 |  |
+| FZYaoTi | 方正姚体 | ✅ |
+| FZYaoti | 方正姚体 |  |
+| FZZhunYuan-M02S | 方正准圆简体 |  |
+| FZZongYi-M05S | 方正综艺简体 |  |
+| FangSong | 仿宋 | ✅ |
+| FangSong_GB2312 | 仿宋_GB2312 |  |
+| Gulim | 굴림 |  |
+| HYChengXingJ | 汉仪程行体 |  |
+| HYDaHeiJ | 汉仪大黑简 |  |
+| HYDaSongJ | 汉仪大宋简 |  |
+| HYHeiLiZhiTiJ | 汉仪黑荔枝 |  |
+| HYJiaShuJ | 汉仪家书简 |  |
+| HYKaiti | 汉仪楷体 |  |
+| HYLeMiaoTi | 汉仪乐喵体简 |  |
+| HYPPTiJ | 汉仪PP体简 |  |
+| HYQihei 40S | 汉仪旗黑 40S |  |
+| HYQihei 50S | 汉仪旗黑 50S |  |
+| HYQihei 60S | 汉仪旗黑 60S |  |
+| HYShangWeiShouShuW | 汉仪尚魏手书 |  |
+| HYXiaoMaiTiJ | 汉仪小麦体 |  |
+| HYYaKuHeiW | 汉仪雅酷黑 |  |
+| Hannotate SC | 手札体-简 |  |
+| Hanzipen SC | 翩翩体-简 |  |
+| HarmonyOS Sans SC | 鸿蒙 HarmonyOS Sans |  |
+| Hiragino Kaku Gothic ProN | ヒラギノ角ゴ ProN |  |
+| Hiragino Mincho ProN | ヒラギノ明朝 ProN |  |
+| Hiragino Sans GB | 冬青黑体简 |  |
+| KaiTi | 楷体 | ✅ |
+| KaiTi_GB2312 | 楷体_GB2312 |  |
+| Kaiti SC | 楷体（简体） |  |
+| Kaiti TC | 楷体（繁体） |  |
+| LXGW WenKai | 霞鹜文楷 |  |
+| LXGW WenKai Screen | 霞鹜文楷（屏幕版） |  |
+| Lantinghei SC | 兰亭黑-简 |  |
+| LiSu | 隶书 | ✅ |
+| MS Gothic | ＭＳ ゴシック | ✅ |
+| MS Mincho | MS 明朝 |  |
+| Malgun Gothic | 맑은 고딕 | ✅ |
+| Malgun Gothic Semilight | 맑은 고딕 Semilight | ✅ |
+| Meiryo | メイリオ |  |
+| MiSans | 小米 MiSans |  |
+| MiSans VF | 小米 MiSans VF |  |
+| Microsoft JhengHei | 微軟正黑體 | ✅ |
+| Microsoft JhengHei Light | 微軟正黑體 Light | ✅ |
+| Microsoft YaHei | 微软雅黑 | ✅ |
+| Microsoft YaHei Light | 微软雅黑 Light | ✅ |
+| MingLiU-ExtB | 細明體-ExtB | ✅ |
+| NSimSun | 新宋体 |  |
+| Noto Sans CJK SC | 思源黑体 |  |
+| Noto Sans SC | 思源黑体（Noto Sans SC） |  |
+| Noto Serif CJK SC | 思源宋体 |  |
+| Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PingFang SC | 苹方 |  |
+| PingFang TC | 苹方（繁体） |  |
+| STCaiyun | 华文彩云 | ✅ |
+| STFangsong | 华文仿宋 | ✅ |
+| STHeiti | 华文黑体 |  |
+| STHupo | 华文琥珀 | ✅ |
+| STKaiti | 华文楷体 | ✅ |
+| STLiti | 华文隶书 | ✅ |
+| STSong | 华文宋体 | ✅ |
+| STXihei | 华文细黑 | ✅ |
+| STXingkai | 华文行楷 | ✅ |
+| STXinwei | 华文新魏 | ✅ |
+| STZhongsong | 华文中宋 | ✅ |
+| SimHei | 黑体 | ✅ |
+| SimSun | 宋体 | ✅ |
+| Songti SC | 宋体（简体） |  |
+| Songti TC | 宋体（繁体） |  |
+| Source Han Sans CN | 思源黑体 CN |  |
+| Source Han Sans SC | 思源黑体 |  |
+| Source Han Serif CN | 思源宋体 CN |  |
+| Source Han Serif SC | 思源宋体 |  |
+| Wawati SC | 娃娃体-简 |  |
+| Weibei SC | 魏碑（简体） |  |
+| WenQuanYi Micro Hei | 文泉驿微米黑 |  |
+| Xingkai SC | 行楷-简 |  |
+| Yapi SC | 雅痞-简 |  |
+| YouYuan | 幼圆 | ✅ |
+| Yu Gothic | 游ゴシック | ✅ |
+| Yu Gothic Light | 游ゴシック Light | ✅ |
+| Yu Gothic Medium | 游ゴシック Medium | ✅ |
+| Yu Mincho | 游明朝 |  |
+| Yuanti SC | 圆体（简体） |  |
+| Yuanti TC | 圆体（繁体） |  |
+
+## 拓展方案
+
+### 静态表的定位：混合架构
+
+成熟产品通常把静态表与原生字体访问结合起来：
+
+```
+        ┌────────────────┐
+        │ 静态字体数据库   │   （本仓库：英文家族名 -> 本地化名）
+        └───────┬────────┘
+                │
+React Native JS ┴──────────────► 原生字体扫描器
+                                        │
+                          ┌─────────────┴─────────────┐
+                       Android                     iOS
+                       fonts.xml                   CoreText
+                       font parser                 localized name
+```
+
+典型流程：
+
+1. **原生**返回每个系统字体的 PostScript / family 名。
+2. **静态表**补充本地化显示名。
+3. 未知字体再**回退到解析 name 表**。
+
+所以准确的说法是：
+
+- React Native **JS / WebView** 无法读取字体的本地化名——`queryLocalFonts()` 只返回
+  英文家族名，这正是本静态表覆盖的场景。
+- React Native **原生模块**可以（Android 走 fonts.xml / font 解析，iOS 走
+  CoreText，且 iOS 反而更易获取本地化名）。成熟应用把两者与本表配合使用；本表
+  在桌面 WebView 上也仍然有用。
+
+`validate.py` 通过对照真实安装字体来持续校验这张表，让它保持诚实。
+
+
+### 数据质量与优先级
+
+英文**家族名才是关键**——消费方（[ReadAny](https://github.com/k6G52m4Dz75W/ReadAny)）用它来选中字体；本地化值只是给用户看
+的显示提示，不必是逐字精确的翻译。
+
+每条数据都有来源等级，冲突时取最高级：
+
+1. **已验证**（列于 `_validated`）——在某一台真实机器上经 fonttools 从其 name 表
+   直接读出。最可信，任何争议都以此为准。
+2. **来源收录**——来自公开对照表（张鑫旭、dute.org 等）。较可靠，但可能有笔误
+   （例如思源宋体被误标为 Sans）。
+3. **手写**——无外部来源，尽力而为。
+
+所以 `Microsoft JhengHei` 保持"微軟正黑體"（已验证的繁体读法），即使公开表写的是
+简体"微软正黑"——已验证的优先。
+
+
+## 参考来源
+
+- [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
+- [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+
+## 许可
+
+MIT

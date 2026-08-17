@@ -1,0 +1,226 @@
+# cjk-font-names
+
+**English** | [中文](README.md)
+
+A mapping from English font **family names** to localized
+(**Chinese/Japanese/Korean**) display names for CJK fonts.
+
+## Origin
+
+It exists because the Web [Local Font Access
+API](https://developer.mozilla.org/en-US/docs/Web/API/Window/queryLocalFonts)
+(`queryLocalFonts()`) returns only a font's *English* family name regardless of
+the system locale — so a Chinese UI cannot show `SimSun` as 宋体.
+
+## Files
+
+- `cjk-font-names.json` — the mapping (`{ "Family": "本地化名", ... }`).
+- `validate.py` — **validates the map against the fonts actually installed on
+  this machine**, using `fonttools` to read each font's `name` table.
+
+## validate.py
+
+For every installed font it reads the English family name (nameID 1, en) and the
+localized family name (nameID 1, zh/ja/ko). It then:
+
+1. Checks that every installed font that is a key in the map has a matching
+   value — catching wrong or mismatched entries (e.g. `Yu Gothic` → 游黑体,
+   which the system reports as 游ゴシック).
+2. Reports CJK fonts installed locally but **missing** from the map, and with
+   `--add` appends them automatically.
+
+```bash
+pip install fonttools
+
+# Check and auto-extend the map from your system fonts
+python validate.py cjk-font-names.json
+python validate.py cjk-font-names.json --add
+```
+
+Font enumeration is platform-specific (Windows registry, fontconfig on
+macOS/Linux) but reading the name table is identical cross-platform via
+fonttools — so this doubles as a **generator**: run it on Windows, macOS and
+Linux to collect each platform's localized names.
+
+
+## Fonts
+| English family | Localized name | Validated |
+|---|---|---|
+| AR PL UKai CN | 文鼎楷体 |  |
+| AR PL UMing CN | 文鼎明体 |  |
+| Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
+| Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Baoli SC | 报隶（简体） |  |
+| Batang | 바탕 |  |
+| DengXian | 等线 | ✅ |
+| DengXian Light | 等线 Light | ✅ |
+| FZCuHeiSongS-B-GB | 方正粗黑宋简体 | ✅ |
+| FZCuYuan-M03 | 方正粗圆简体 |  |
+| FZDaHei-B02S | 方正大黑简体 |  |
+| FZFangSong-Z02 | 方正仿宋简体 |  |
+| FZHei-B01 | 方正黑体简体 |  |
+| FZHuPo-M04S | 方正琥珀简体 |  |
+| FZKai-Z03 | 方正楷体简体 |  |
+| FZLiBian-S02S | 方正隶变简体 |  |
+| FZLiShu-S01S | 方正隶书简体 |  |
+| FZMeiHei-M07S | 方正美黑简体 |  |
+| FZShuSong-Z01 | 方正书宋简体 |  |
+| FZShuTi | 方正舒体 | ✅ |
+| FZShuiZhu-M08S | 方正水柱简体 |  |
+| FZSong | 方正宋三简体 |  |
+| FZSongHei-B07S | 方正宋黑简体 |  |
+| FZWeiBei-S03S | 方正魏碑简体 |  |
+| FZXiDengXian-Z06S | 方正细等线简体 |  |
+| FZXiYuan-M01S | 方正细圆简体 |  |
+| FZXiaoBiaoSong-B05S | 方正小标宋简体 |  |
+| FZXingKai-S04 | 方正行楷简体 |  |
+| FZYaHei | 方正雅黑 |  |
+| FZYaoTi | 方正姚体 | ✅ |
+| FZYaoti | 方正姚体 |  |
+| FZZhunYuan-M02S | 方正准圆简体 |  |
+| FZZongYi-M05S | 方正综艺简体 |  |
+| FangSong | 仿宋 | ✅ |
+| FangSong_GB2312 | 仿宋_GB2312 |  |
+| Gulim | 굴림 |  |
+| HYChengXingJ | 汉仪程行体 |  |
+| HYDaHeiJ | 汉仪大黑简 |  |
+| HYDaSongJ | 汉仪大宋简 |  |
+| HYHeiLiZhiTiJ | 汉仪黑荔枝 |  |
+| HYJiaShuJ | 汉仪家书简 |  |
+| HYKaiti | 汉仪楷体 |  |
+| HYLeMiaoTi | 汉仪乐喵体简 |  |
+| HYPPTiJ | 汉仪PP体简 |  |
+| HYQihei 40S | 汉仪旗黑 40S |  |
+| HYQihei 50S | 汉仪旗黑 50S |  |
+| HYQihei 60S | 汉仪旗黑 60S |  |
+| HYShangWeiShouShuW | 汉仪尚魏手书 |  |
+| HYXiaoMaiTiJ | 汉仪小麦体 |  |
+| HYYaKuHeiW | 汉仪雅酷黑 |  |
+| Hannotate SC | 手札体-简 |  |
+| Hanzipen SC | 翩翩体-简 |  |
+| HarmonyOS Sans SC | 鸿蒙 HarmonyOS Sans |  |
+| Hiragino Kaku Gothic ProN | ヒラギノ角ゴ ProN |  |
+| Hiragino Mincho ProN | ヒラギノ明朝 ProN |  |
+| Hiragino Sans GB | 冬青黑体简 |  |
+| KaiTi | 楷体 | ✅ |
+| KaiTi_GB2312 | 楷体_GB2312 |  |
+| Kaiti SC | 楷体（简体） |  |
+| Kaiti TC | 楷体（繁体） |  |
+| LXGW WenKai | 霞鹜文楷 |  |
+| LXGW WenKai Screen | 霞鹜文楷（屏幕版） |  |
+| Lantinghei SC | 兰亭黑-简 |  |
+| LiSu | 隶书 | ✅ |
+| MS Gothic | ＭＳ ゴシック | ✅ |
+| MS Mincho | MS 明朝 |  |
+| Malgun Gothic | 맑은 고딕 | ✅ |
+| Malgun Gothic Semilight | 맑은 고딕 Semilight | ✅ |
+| Meiryo | メイリオ |  |
+| MiSans | 小米 MiSans |  |
+| MiSans VF | 小米 MiSans VF |  |
+| Microsoft JhengHei | 微軟正黑體 | ✅ |
+| Microsoft JhengHei Light | 微軟正黑體 Light | ✅ |
+| Microsoft YaHei | 微软雅黑 | ✅ |
+| Microsoft YaHei Light | 微软雅黑 Light | ✅ |
+| MingLiU-ExtB | 細明體-ExtB | ✅ |
+| NSimSun | 新宋体 |  |
+| Noto Sans CJK SC | 思源黑体 |  |
+| Noto Sans SC | 思源黑体（Noto Sans SC） |  |
+| Noto Serif CJK SC | 思源宋体 |  |
+| Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PingFang SC | 苹方 |  |
+| PingFang TC | 苹方（繁体） |  |
+| STCaiyun | 华文彩云 | ✅ |
+| STFangsong | 华文仿宋 | ✅ |
+| STHeiti | 华文黑体 |  |
+| STHupo | 华文琥珀 | ✅ |
+| STKaiti | 华文楷体 | ✅ |
+| STLiti | 华文隶书 | ✅ |
+| STSong | 华文宋体 | ✅ |
+| STXihei | 华文细黑 | ✅ |
+| STXingkai | 华文行楷 | ✅ |
+| STXinwei | 华文新魏 | ✅ |
+| STZhongsong | 华文中宋 | ✅ |
+| SimHei | 黑体 | ✅ |
+| SimSun | 宋体 | ✅ |
+| Songti SC | 宋体（简体） |  |
+| Songti TC | 宋体（繁体） |  |
+| Source Han Sans CN | 思源黑体 CN |  |
+| Source Han Sans SC | 思源黑体 |  |
+| Source Han Serif CN | 思源宋体 CN |  |
+| Source Han Serif SC | 思源宋体 |  |
+| Wawati SC | 娃娃体-简 |  |
+| Weibei SC | 魏碑（简体） |  |
+| WenQuanYi Micro Hei | 文泉驿微米黑 |  |
+| Xingkai SC | 行楷-简 |  |
+| Yapi SC | 雅痞-简 |  |
+| YouYuan | 幼圆 | ✅ |
+| Yu Gothic | 游ゴシック | ✅ |
+| Yu Gothic Light | 游ゴシック Light | ✅ |
+| Yu Gothic Medium | 游ゴシック Medium | ✅ |
+| Yu Mincho | 游明朝 |  |
+| Yuanti SC | 圆体（简体） |  |
+| Yuanti TC | 圆体（繁体） |  |
+
+## Extension
+
+### Where the map fits: a hybrid architecture
+
+Production readers combine a static table with native font access:
+
+```
+        ┌────────────────┐
+        │ static font DB │   (this repo: English family -> localized name)
+        └───────┬────────┘
+                │
+React Native JS ┴──────────────► Native Font Scanner
+                                        │
+                          ┌─────────────┴─────────────┐
+                        Android                    iOS
+                        fonts.xml                  CoreText
+                        font parser                localized name
+```
+
+The typical flow:
+1. **Native** returns each system font's PostScript / family name.
+2. The **static table** supplies the localized display name.
+3. Unknown fonts **fall back** to parsing the name table.
+
+So the split is precise:
+
+- React Native **JS / WebView** cannot read a font's localized name — `queryLocalFonts()`
+  returns only the English family name, which is exactly what this static map
+  covers.
+- React Native **Native Modules** *can* (Android via fonts.xml / font parsing,
+  iOS via CoreText — iOS is actually the easier of the two). A mature app uses
+  those and this map together; the map also stays useful on desktop WebViews.
+
+`validate.py` keeps the map honest by regenerating/checking it against real
+installed fonts.
+
+
+### Data quality & priority
+
+The English **family name is the source of truth** — the consuming app ([ReadAny](https://github.com/k6G52m4Dz75W/ReadAny))
+uses it to select the font; the localized value is only a display hint for the
+user, so it need not be a perfect literal translation.
+
+Each entry carries a provenance rank, and conflicts resolve to the highest:
+
+1. **validated** (listed in `_validated`) — read directly from a real system's
+   name table via fonttools on some machine. Most trustworthy; wins any dispute.
+2. **source-sourced** — from published tables (zhangxinxu, dute.org, ...).
+   Reliable but can contain typos (e.g. 思源宋体 mislabeled as Sans).
+3. **hand-written** — no external source, best-effort.
+
+So `Microsoft JhengHei` stays 微軟正黑體 (the validated Traditional reading) even
+though published tables list the Simplified 微软正黑 — validated wins.
+
+
+## Sources
+
+- [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
+- [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+
+## License
+
+MIT

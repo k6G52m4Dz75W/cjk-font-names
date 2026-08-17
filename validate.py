@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+r"""Validate cjk-font-names.json against the fonts actually installed on this
+system, using fonttools to read each font's name table.
+
+For every installed font we read its English family name (nameID 1, en) and its
+localized family name (nameID 1, zh/ja/ko). Then:
+
+1. If the English family is a key in the map, the map value must equal the
+   localized name read from the font (catches wrong/mismatched entries).
+2. Installed CJK fonts whose English family is NOT in the map are reported as
+   candidates to add (and, if --add, appended to the map automatically).
+
+Cross-platform: enumerating font files differs per OS (Windows registry,
+fontconfig on macOS/Linux), but reading the name table is identical via
+fonttools.
+
+Usage:
+    python validate.py [cjk-font-names.json] [--add]
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+
+CJK = re.compile(r"[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]")
+# langID for zh-CN / zh-TW / ja / ko
+LOCALE_IDS = (0x804, 0x404, 0x411, 0x412)
+
+
+def _utf8():
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
+def font_files():
+    if sys.platform == "win32":
+        import winreg
+
+        key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+        fonts_dir = r"C:\Windows\Fonts"
+        files = []
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as hk:
+            i = 0
+            while True:
+                try:
+                    _, file, _ = winreg.EnumValue(hk, i)
+                except OSError:
+                    break
+                i += 1
+                files.append(file if ":" in file else fonts_dir + "\\" + file)
+        return files
+    # macOS/Linux: fontconfig.
+    try:
+        import subprocess
+        out = subprocess.check_output(
+            ["fc-list", "--format=%{file}\n"], text=True, errors="replace"
+        )
+        return [l for l in out.splitlines() if l.strip()]
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def en_and_local_family(path):
+    """Return (english_family, localized_family) or (None, None)."""
+    try:
+        f = TTFont(path, fontNumber=0, lazy=True)
+    except Exception:
+        return None, None
+
+    def get(name_id, lang=None):
+        for rec in f["name"].names:
+            if rec.nameID == name_id and (lang is None or rec.langID == lang):
+                try:
+                    return rec.toUnicode().strip()
+                except Exception:
+                    continue
+        return None
+
+    en = get(1, 0x409) or get(1)
+    loc = None
+    for lid in LOCALE_IDS:
+        loc = get(1, lid)
+        if loc:
+            break
+    if loc is None:
+        loc = get(1)
+    return en, loc
+
+
+def main() -> int:
+    _utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("json", nargs="?", default="cjk-font-names.json")
+    ap.add_argument("--add", action="store_true", help="append missing CJK fonts to the map")
+    args = ap.parse_args()
+
+    path = Path(args.json)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    # "_validated" holds family keys verified against a real system's name table.
+    validated = set(data.pop("_validated", []))
+
+    files = font_files()
+    print(f"Enumerated {len(files)} font files.")
+    if not files:
+        print("WARN: could not enumerate fonts; nothing to validate.")
+        return 1
+
+    mismatches = []
+    missing = {}
+    for p in files:
+        en, loc = font_names(p)
+        if not (en and loc and CJK.search(loc)):
+            continue
+        if en in data:
+            if data[en] != loc:
+                mismatches.append(f"{en}: map='{data[en]}' system='{loc}'")
+            else:
+                validated.add(en)
+        elif CJK.search(en) or loc != en:
+            missing.setdefault(en, loc)
+
+    problems = 0
+    if mismatches:
+        print(f"FAIL: {len(mismatches)} map entries disagree with the system:")
+        for m in mismatches:
+            print("  -", m)
+        problems += 1
+    else:
+        print("OK: all matched map entries agree with the system.")
+
+    if missing:
+        print(f"NOTE: {len(missing)} installed CJK fonts are NOT in the map.")
+        if args.add:
+            for en, loc in sorted(missing.items()):
+                data[en] = loc
+                validated.add(en)
+        else:
+            for en, loc in list(sorted(missing.items()))[:20]:
+                print(f"  - {en!r} -> {loc!r}")
+            if len(missing) > 20:
+                print(f"  ... and {len(missing) - 20} more")
+
+    # Persist whenever --add: fold the newly verified keys back into the map.
+    if args.add:
+        print(f"Writing {path} with {len(validated)} validated keys.")
+        path.write_text(_dump(data, validated) + "\n", encoding="utf-8")
+
+    unvalidated = [k for k in data if k not in validated]
+    print(f"Validated: {len(validated)}/{len(data)} entries "
+          f"({len(unvalidated)} not yet verified).")
+    if unvalidated:
+        print("  Not verified:", ", ".join(sorted(unvalidated)[:15]))
+
+    return 1 if problems else 0
+
+
+def _dump(data: dict, validated: set) -> str:
+    out = dict(sorted(data.items()))
+    out["_validated"] = sorted(validated)
+    return json.dumps(out, ensure_ascii=False, indent=2)
+
+
+# aliased for readability in main loop
+font_names = en_and_local_family
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
