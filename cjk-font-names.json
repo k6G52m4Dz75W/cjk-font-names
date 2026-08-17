@@ -3,8 +3,8 @@
   "AR PL UMing CN": "文鼎明体",
   "Alibaba Health Font 2.0": "阿里健康体 2.0",
   "Alibaba Health Font 2.0 CN": "阿里健康体 2.0 中文",
-  "Alibaba Health Font 2.0 CN 45 R": "阿里健康体 2.0 中文",
-  "Alibaba Health Font 2.0 CN 85 B": "阿里健康体 2.0 中文",
+  "Alibaba Health Font 2.0 CN 45 R": "阿里健康体2.0 中文 45 R",
+  "Alibaba Health Font 2.0 CN 85 B": "阿里健康体2.0 中文 85 B",
   "Alibaba PuHuiTi 3.0": "阿里巴巴普惠体 3.0",
   "Apple SD Gothic Neo": "Apple SD 고딕 Neo",
   "Baoli SC": "报隶（简体）",
@@ -121,6 +121,7 @@
   "Noto Sans SC": "思源黑体（Noto Sans SC）",
   "Noto Serif CJK SC": "思源宋体",
   "Noto Serif SC": "思源宋体（Noto Serif SC）",
+  "PangMenZhengDao": "庞门正道标题体",
   "PingFang SC": "苹方",
   "PingFang TC": "苹方（繁体）",
   "STCaiyun": "华文彩云",
@@ -154,6 +155,7 @@
   "Yu Mincho": "游明朝",
   "Yuanti SC": "圆体（简体）",
   "Yuanti TC": "圆体（繁体）",
+  "寒蝉全圆体": "寒蝉全圆体",
   "_validated": [
     "Coca-Cola Care Font KaiTi",
     "DengXian",
@@ -201,6 +203,7 @@
     "Microsoft YaHei",
     "Microsoft YaHei Light",
     "MingLiU-ExtB",
+    "PangMenZhengDao",
     "STCaiyun",
     "STFangsong",
     "STHupo",
@@ -216,6 +219,7 @@
     "YouYuan",
     "Yu Gothic",
     "Yu Gothic Light",
-    "Yu Gothic Medium"
+    "Yu Gothic Medium",
+    "寒蝉全圆体"
   ]
 }

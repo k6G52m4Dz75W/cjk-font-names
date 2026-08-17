@@ -130,10 +130,17 @@ def font_files():
         )
         extra_dirs.append(r"C:\zijia\Font")  # 方正字加 default font dir
         extra_dirs.append(r"C:\zijia\MyFont")
+        extra_dirs.append(os.path.expandvars(r"%APPDATA%\founderfont"))  # 字加下载
         for ed in extra_dirs:
             if os.path.isdir(ed):
                 for ext in ("*.ttf", "*.ttc", "*.otf", "*.woff", "*.woff2"):
                     files.update(_glob.glob(os.path.join(ed, ext)))
+                # founderfont stores fonts under URL-encoded file names with NO
+                # extension (e.g. AsYG...%3d) - add every regular file.
+                for fn in os.listdir(ed):
+                    fp = os.path.join(ed, fn)
+                    if os.path.isfile(fp):
+                        files.add(fp)
 
         return [f for f in files if os.path.exists(f)]
     # macOS/Linux: fontconfig.

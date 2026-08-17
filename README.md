@@ -6,6 +6,12 @@
 
 ## 更新日志
 
+### v1.3 — 2026-08-17
+- **扫描方正"字加"下载目录 `%APPDATA%\founderfont`。** 该目录下的字体用
+  **URL 编码的文件名、无扩展名**存放，按名字扫描看不见；现在会解析其中每个
+  普通文件。由此找回阿里健康体 2.0（`Alibaba Health Font 2.0 CN 45 R / 85 B`）、
+  庞门正道标题体（`PangMenZhengDao`）、寒蝉全圆体。映射表增至 **157** 条。
+
 ### v1.2.2 — 2026-08-17
 - **修复：带字重的 key 与 `queryLocalFonts()` 返回不一致。** 对单字重字体，
   `queryLocalFonts()` 返回的家族名**不带字重后缀**——例如钻石体枚举为
@@ -95,6 +101,10 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 |---|---|---|
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
+| Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
+| Alibaba Health Font 2.0 CN | 阿里健康体 2.0 中文 |  |
+| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R |  |
+| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B |  |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
@@ -211,6 +221,7 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | Noto Sans SC | 思源黑体（Noto Sans SC） |  |
 | Noto Serif CJK SC | 思源宋体 |  |
 | Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PingFang SC | 苹方 |  |
 | PingFang TC | 苹方（繁体） |  |
 | STCaiyun | 华文彩云 | ✅ |
@@ -244,6 +255,7 @@ macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨�
 | Yu Mincho | 游明朝 |  |
 | Yuanti SC | 圆体（简体） |  |
 | Yuanti TC | 圆体（繁体） |  |
+| 寒蝉全圆体 | 寒蝉全圆体 | ✅ |
 
 ## 拓展方案
 

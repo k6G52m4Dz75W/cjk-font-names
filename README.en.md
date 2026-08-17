@@ -7,6 +7,13 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.3 — 2026-08-17
+- **Scan 方正字加 download dir `%APPDATA%\founderfont`.** It stores fonts under
+  URL-encoded file names with no extension, so they were invisible to a
+  name-based scan. Now every regular file there is parsed. This recovered
+  阿里健康体 2.0 (`Alibaba Health Font 2.0 CN 45 R / 85 B`), 庞门正道标题体
+  (`PangMenZhengDao`) and 寒蝉全圆体. Map now **157** entries.
+
 ### v1.2.2 — 2026-08-17
 - **Fix: weight-suffixed keys vs. what queryLocalFonts returns.** `queryLocalFonts()`
   reports the family without the weight suffix for single-weight faces — e.g.
@@ -102,6 +109,10 @@ Windows, macOS and Linux to collect each platform's localized names.
 |---|---|---|
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
+| Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
+| Alibaba Health Font 2.0 CN | 阿里健康体 2.0 中文 |  |
+| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R |  |
+| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B |  |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
@@ -218,6 +229,7 @@ Windows, macOS and Linux to collect each platform's localized names.
 | Noto Sans SC | 思源黑体（Noto Sans SC） |  |
 | Noto Serif CJK SC | 思源宋体 |  |
 | Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PingFang SC | 苹方 |  |
 | PingFang TC | 苹方（繁体） |  |
 | STCaiyun | 华文彩云 | ✅ |
@@ -251,6 +263,7 @@ Windows, macOS and Linux to collect each platform's localized names.
 | Yu Mincho | 游明朝 |  |
 | Yuanti SC | 圆体（简体） |  |
 | Yuanti TC | 圆体（繁体） |  |
+| 寒蝉全圆体 | 寒蝉全圆体 | ✅ |
 
 ## Extension
 
