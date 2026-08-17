@@ -14,9 +14,12 @@ the system locale — so a Chinese UI cannot show `SimSun` as 宋体.
 
 ## Files
 
-- `cjk-font-names.json` — the mapping (`{ "Family": "本地化名", ... }`).
+- `cjk-font-names.json` — the mapping (`{ "Family": "本地化名", ... }`), with a
+  `_validated` provenance list (entries verified against a real system).
 - `validate.py` — **validates the map against the fonts actually installed on
-  this machine**, using `fonttools` to read each font's `name` table.
+  this machine**, using `fonttools` to read each font's `name` table. Doubles
+  as a generator: `--add` folds newly found fonts into the map.
+- `CHANGELOG.md` — version history.
 
 ## validate.py
 
@@ -37,10 +40,21 @@ python validate.py cjk-font-names.json
 python validate.py cjk-font-names.json --add
 ```
 
-Font enumeration is platform-specific (Windows registry, fontconfig on
-macOS/Linux) but reading the name table is identical cross-platform via
-fonttools — so this doubles as a **generator**: run it on Windows, macOS and
-Linux to collect each platform's localized names.
+### Font sources
+
+On Windows the enumerator mirrors everything `queryLocalFonts()` reports:
+
+1. **HKLM system registry** + `C:\Windows\Fonts`.
+2. **Per-user font dirs** — `%LOCALAPPDATA%\Microsoft\Windows\Fonts` and
+   `%LOCALAPPDATA%\Fonts` (Microsoft Store / user-installed fonts live here, not
+   in `C:\Windows\Fonts`).
+3. **HKCU per-user registry + app sub-keys** — fonts installed per-user and
+   app-bundled fonts (e.g. Cascadia via Windows Terminal, Office fonts). Values
+   may be absolute paths or bare file names resolved against the Fonts dir.
+
+macOS/Linux use fontconfig (`fc-list`). Reading the name table is identical
+cross-platform via fonttools — so this doubles as a **generator**: run it on
+Windows, macOS and Linux to collect each platform's localized names.
 
 
 ## Fonts
@@ -54,16 +68,26 @@ Linux to collect each platform's localized names.
 | Batang | 바탕 |  |
 | DengXian | 等线 | ✅ |
 | DengXian Light | 等线 Light | ✅ |
+| FZBoYaKanSongK | 方正博雅刊宋_GBK | ✅ |
+| FZChaoCuHei-M10S | 方正超粗黑简体 | ✅ |
 | FZCuHeiSongS-B-GB | 方正粗黑宋简体 | ✅ |
 | FZCuYuan-M03 | 方正粗圆简体 |  |
 | FZDaHei-B02S | 方正大黑简体 |  |
 | FZFangSong-Z02 | 方正仿宋简体 |  |
+| FZFeiFanTiS Light | 方正非凡体简体 Light | ✅ |
+| FZFeiHongHeiS SemiBold | 方正飞虹黑 简 SemiBold | ✅ |
 | FZHei-B01 | 方正黑体简体 |  |
 | FZHuPo-M04S | 方正琥珀简体 |  |
+| FZHuaSiKeXianTiS Medium | 方正华思刻线体 简 Medium | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
+| FZLanTingYuan-R-GBK | 方正兰亭圆_GBK | ✅ |
+| FZLanTingYuanS-EB-GB | 方正兰亭圆简体_大 | ✅ |
 | FZLiBian-S02S | 方正隶变简体 |  |
 | FZLiShu-S01S | 方正隶书简体 |  |
 | FZMeiHei-M07S | 方正美黑简体 |  |
+| FZRuiZhengHeiS-B-GB | 方正锐正黑简体_粗 | ✅ |
+| FZShengShiKaiShuS-B-GB | 方正盛世楷书简体_粗 | ✅ |
+| FZShengShiKaiShuS-DB-GB | 方正盛世楷书简体_中 | ✅ |
 | FZShuSong-Z01 | 方正书宋简体 |  |
 | FZShuTi | 方正舒体 | ✅ |
 | FZShuiZhu-M08S | 方正水柱简体 |  |
@@ -220,6 +244,10 @@ though published tables list the Simplified 微软正黑 — validated wins.
 
 - [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

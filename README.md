@@ -13,9 +13,11 @@ API](https://developer.mozilla.org/en-US/docs/Web/API/Window/queryLocalFonts)
 
 ## 文件
 
-- `cjk-font-names.json` — 映射数据（`{ "Family": "本地化名", ... }`）。
+- `cjk-font-names.json` — 映射数据（`{ "Family": "本地化名", ... }`），含
+  `_validated` 溯源列表（经真实系统验证过的条目）。
 - `validate.py` — **基于本机真实安装的字体校验映射表**，用 `fonttools` 读取每个
-  字体的 `name` 表。
+  字体的 `name` 表；也可作为生成器，用 `--add` 自动补入新发现的字体。
+- `CHANGELOG.md` — 版本历史。
 
 ## validate.py
 
@@ -34,9 +36,21 @@ python validate.py cjk-font-names.json
 python validate.py cjk-font-names.json --add
 ```
 
-字体枚举因平台而异（Windows 注册表，macOS/Linux 用 fontconfig），但读取 name 表
-经 fonttools 在**跨平台上是完全一致**的——所以它同时也是一个**生成器**：在
-Windows、macOS、Linux 上各跑一次，即可汇总各平台的本地化名。
+### 字体来源
+
+Windows 上枚举与 `queryLocalFonts()` 报告的范围保持一致：
+
+1. **HKLM 系统注册表** + `C:\Windows\Fonts`。
+2. **用户级字体目录** — `%LOCALAPPDATA%\Microsoft\Windows\Fonts`、
+   `%LOCALAPPDATA%\Fonts`（Microsoft Store / 用户安装的字体在这里，不在
+   `C:\Windows\Fonts`）。
+3. **HKCU 每用户注册表 + 应用子键** — 每用户安装的字体及应用内置字体
+   （例如 Windows Terminal 的 Cascadia、Office 字体）。值可能是绝对路径，
+   也可能是相对于 Fonts 目录的文件名。
+
+macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨平台上是
+完全一致的——所以它同时也是一个**生成器**：在 Windows、macOS、Linux 上各跑一次，
+即可汇总各平台的本地化名。
 
 
 ## 字体表
@@ -50,16 +64,26 @@ Windows、macOS、Linux 上各跑一次，即可汇总各平台的本地化名�
 | Batang | 바탕 |  |
 | DengXian | 等线 | ✅ |
 | DengXian Light | 等线 Light | ✅ |
+| FZBoYaKanSongK | 方正博雅刊宋_GBK | ✅ |
+| FZChaoCuHei-M10S | 方正超粗黑简体 | ✅ |
 | FZCuHeiSongS-B-GB | 方正粗黑宋简体 | ✅ |
 | FZCuYuan-M03 | 方正粗圆简体 |  |
 | FZDaHei-B02S | 方正大黑简体 |  |
 | FZFangSong-Z02 | 方正仿宋简体 |  |
+| FZFeiFanTiS Light | 方正非凡体简体 Light | ✅ |
+| FZFeiHongHeiS SemiBold | 方正飞虹黑 简 SemiBold | ✅ |
 | FZHei-B01 | 方正黑体简体 |  |
 | FZHuPo-M04S | 方正琥珀简体 |  |
+| FZHuaSiKeXianTiS Medium | 方正华思刻线体 简 Medium | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
+| FZLanTingYuan-R-GBK | 方正兰亭圆_GBK | ✅ |
+| FZLanTingYuanS-EB-GB | 方正兰亭圆简体_大 | ✅ |
 | FZLiBian-S02S | 方正隶变简体 |  |
 | FZLiShu-S01S | 方正隶书简体 |  |
 | FZMeiHei-M07S | 方正美黑简体 |  |
+| FZRuiZhengHeiS-B-GB | 方正锐正黑简体_粗 | ✅ |
+| FZShengShiKaiShuS-B-GB | 方正盛世楷书简体_粗 | ✅ |
+| FZShengShiKaiShuS-DB-GB | 方正盛世楷书简体_中 | ✅ |
 | FZShuSong-Z01 | 方正书宋简体 |  |
 | FZShuTi | 方正舒体 | ✅ |
 | FZShuiZhu-M08S | 方正水柱简体 |  |
@@ -214,6 +238,10 @@ React Native JS ┴──────────────► 原生字体扫
 
 - [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+
+## 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 
