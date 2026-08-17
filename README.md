@@ -6,6 +6,17 @@
 
 ## 更新日志
 
+### v1.2 — 2026-08-17
+- **修复：遍历 `.ttc` 集合内的每一个字体。** `validate.py` 之前只读
+  `fontNumber=0`，多字体 TTC 里靠后的字体被静默漏掉（也不会被 `--add`）。
+  现在 `all_families()` 会产出集合内的每个字体，与 `queryLocalFonts()` 报告一致。
+- **支持第三方字体管理软件目录。** 方正"字加"等软件把字体放在自己的目录
+  （`C:\zijia\Font`），**不注册**到标准字体键。现在会扫描这些目录，另可用
+  `CJK_FONT_EXTRA_DIRS` 环境变量追加其他位置。
+- 映射表增至 **143** 条、`_validated` 增至 **62** —— 新增方正钻石体 简繁
+  （`FZZuanShiTiJF DemiBold`）、方正榜书行简体、方正苍颜黑 简、方正字迹-系列、
+  晴雅行楷等。
+
 ### v1.1 — 2026-08-17
 - `validate.py` 现在枚举 `queryLocalFonts()` 报告的**全部** Windows 字体来源，
   不再只扫 `C:\Windows\Fonts`：用户级目录

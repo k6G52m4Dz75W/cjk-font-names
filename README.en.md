@@ -7,6 +7,19 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.2 — 2026-08-17
+- **Fix: enumerate every font inside a `.ttc` collection.** `validate.py` only
+  read `fontNumber=0`, so faces later in a multi-font TTC were silently missed
+  (and never `--add`-ed). Now `all_families()` yields every face, matching what
+  `queryLocalFonts()` reports.
+- **Support third-party font-manager dirs.** Font managers like 方正字加 keep
+  fonts in their own folder (`C:\zijia\Font`) that is **not** registered in the
+  standard Fonts keys. These dirs are now scanned, plus an overridable
+  `CJK_FONT_EXTRA_DIRS` env var for other locations.
+- Map grows to **143** entries, `_validated` to **62** — adds 方正钻石体 简繁
+  (`FZZuanShiTiJF DemiBold`), 方正榜书行简体, 方正苍颜黑 简, 方正字迹-系列,
+  晴雅行楷, etc.
+
 ### v1.1 — 2026-08-17
 - `validate.py` enumerates **all** Windows font sources `queryLocalFonts()`
   reports, not just `C:\Windows\Fonts`: per-user dirs
