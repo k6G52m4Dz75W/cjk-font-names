@@ -19,7 +19,6 @@ Usage:
 """
 import argparse
 import json
-import json
 import re
 import sys
 from pathlib import Path
@@ -160,7 +159,11 @@ def font_files():
             except Exception:
                 pass
 
-        return [f for f in files if os.path.exists(f)]
+        # Dedupe by realpath: on Windows the same font can be reached via
+        # differently-cased paths (e.g. %APPDATA%\founderfont vs the casing
+        # recorded in activation.json), which would otherwise double-enumerate
+        # every such face.
+        return sorted({os.path.realpath(f) for f in files if os.path.exists(f)})
     # macOS/Linux: fontconfig.
     try:
         import subprocess
@@ -172,26 +175,50 @@ def font_files():
         return []
 
 
-def all_families(path):
-    """Yield (english_family, localized_family) for EVERY font in the file —
-    a .ttc/.otc collection may hold several faces, and queryLocalFonts() lists
-    each of them, so only reading fontNumber=0 would miss the others."""
-    try:
-        from fontTools.ttLib import TTCollection
-        coll = TTCollection(path, lazy=True)
-        fonts = list(coll.fonts)
-    except Exception:
-        # single-face file: plain TTFont. WOFF/WOFF2 are compressed and do not
-        # support lazy reading, so retry non-lazy.
-        try:
-            fonts = [TTFont(path, fontNumber=0, lazy=True)]
-        except Exception:
-            try:
-                fonts = [TTFont(path, fontNumber=0, lazy=False)]
-            except Exception:
-                return
+def all_faces(path):
+    """Yield one face record per font face in the file, matching what
+    queryLocalFonts() actually reports:
 
-    for f in fonts:
+        { "family": typographic family (nameID 16; falls back to nameID 1),
+          "style":   face style (nameID 2, e.g. "Regular"/"Light"/"Bold"),
+          "full":    full name (nameID 4; falls back to nameID 1),
+          "ps":      PostScript name (nameID 6),
+          "loc":     localized family (zh/ja/ko), nameID 16 first then nameID 1,
+          "weight":  CSS weight (fvar named instance when variable, else
+                     OS/2 usWeightClass),
+          "variable": True when the font has an 'fvar' table }
+
+    A .ttc/.otc collection may hold several faces, and queryLocalFonts() lists
+    each of them, so only reading fontNumber=0 would miss the others. For
+    variable fonts each fvar named instance is expanded to its own face
+    (queryLocalFonts returns one entry per instance, e.g. 思源黑体 Thin/Light/
+    DemiLight/Regular/Medium/Bold/Black), carrying the instance's PostScript
+    name when the font defines one.
+
+    The `family`/`loc` pair deliberately uses nameID 16 (typographic) FIRST for
+    BOTH english and localized: queryLocalFonts() reports the typographic
+    family and DROPS weight suffixes (e.g. 'Microsoft YaHei UI Light' ->
+    'Microsoft YaHei UI'), so map keys and localized values must follow the
+    same rule or multi-weight faces (等线 Light, 微软雅黑 Light) read as
+    mismatches against their base family."""
+
+    def _open(path):
+        try:
+            from fontTools.ttLib import TTCollection
+            coll = TTCollection(path, lazy=True)
+            return list(coll.fonts)
+        except Exception:
+            # single-face file: plain TTFont. WOFF/WOFF2 are compressed and do
+            # not support lazy reading, so retry non-lazy.
+            try:
+                return [TTFont(path, fontNumber=0, lazy=True)]
+            except Exception:
+                try:
+                    return [TTFont(path, fontNumber=0, lazy=False)]
+                except Exception:
+                    return []
+
+    for f in _open(path):
         def get(name_id, lang=None):
             for rec in f["name"].names:
                 if rec.nameID == name_id and (lang is None or rec.langID == lang):
@@ -201,16 +228,80 @@ def all_families(path):
                         continue
             return None
 
-        en = get(1, 0x409) or get(1)
-        loc = None
-        for lid in LOCALE_IDS:
-            loc = get(1, lid)
-            if loc:
-                break
-        if loc is None:
-            loc = get(1)
-        if en or loc:
-            yield en, loc
+        def get_localized(name_id):
+            for lid in LOCALE_IDS:
+                v = get(name_id, lid)
+                if v:
+                    return v
+            return get(name_id)
+
+        family = get(16, 0x409) or get(1, 0x409) or get(16) or get(1)
+        loc = get_localized(16) or get_localized(1)
+        style = get(2, 0x409) or get(2)
+        full = get(4, 0x409) or get(1, 0x409) or get(4) or get(1)
+        ps = get(6, 0x409) or get(6)
+        if not (family or loc):
+            continue
+
+        weight = None
+        variable = False
+        try:
+            variable = "fvar" in f
+        except Exception:
+            variable = False
+
+        if variable:
+            # Expand each fvar named instance to its own face.
+            try:
+                fvar = f["fvar"]
+            except Exception:
+                fvar = None
+            if fvar is not None:
+                names = {}
+                try:
+                    for rec in f["name"].names:
+                        if rec.langID in (0x409, 0x409 | 0x8000):
+                            try:
+                                names[rec.nameID] = rec.toUnicode().strip()
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+                for inst in fvar.instances:
+                    w = inst.coordinates.get("wght")
+                    if w is None:
+                        continue
+                    inst_style = names.get(inst.subfamilyNameID) or style
+                    inst_ps = names.get(inst.postscriptNameID) or ps
+                    yield {
+                        "family": family,
+                        "style": inst_style,
+                        "full": full,
+                        "ps": inst_ps,
+                        "loc": loc,
+                        "weight": int(w),
+                        "variable": True,
+                    }
+                continue
+
+        # Static font: weight from OS/2 usWeightClass.
+        if not variable:
+            try:
+                os2 = f.get("OS/2")
+                if os2 is not None:
+                    weight = os2.usWeightClass
+            except Exception:
+                weight = None
+
+        yield {
+            "family": family,
+            "style": style,
+            "full": full,
+            "ps": ps,
+            "loc": loc,
+            "weight": weight,
+            "variable": variable,
+        }
 
 
 def main() -> int:
@@ -218,6 +309,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("json", nargs="?", default="cjk-font-names.json")
     ap.add_argument("--add", action="store_true", help="append missing CJK fonts to the map")
+    ap.add_argument(
+        "--faces",
+        action="store_true",
+        help="print a queryLocalFonts-style per-face list (family/style/"
+        "weight/variable) of every installed font",
+    )
     args = ap.parse_args()
 
     path = Path(args.json)
@@ -233,8 +330,17 @@ def main() -> int:
 
     mismatches = []
     missing = {}
+    face_records = []
     for p in files:
-        for en, loc in all_families(p):
+        for face in all_faces(p):
+            en = face["family"]
+            loc = face["loc"]
+            if args.faces and (
+                face["variable"]
+                or CJK.search(loc)
+                or CJK.search(en or "")
+            ):
+                face_records.append(face)
             if not (en and loc and CJK.search(loc)):
                 continue
             if en in data:
@@ -253,6 +359,18 @@ def main() -> int:
         problems += 1
     else:
         print("OK: all matched map entries agree with the system.")
+
+    if args.faces:
+        face_records.sort(key=lambda r: (r["family"] or "", r["style"] or ""))
+        print(f"\n{len(face_records)} CJK faces (queryLocalFonts view):")
+        print(f"{'FAMILY':<32} {'STYLE':<14} {'W':<5} {'VAR':<5} PS-NAME")
+        for r in face_records:
+            fam = (r["family"] or "")[:31]
+            sty = (r["style"] or "")[:13]
+            w = str(r["weight"] or "-")
+            var = "VAR" if r["variable"] else "---"
+            ps = r["ps"] or "-"
+            print(f"{fam:<32} {sty:<14} {w:<5} {var:<5} {ps}")
 
     if missing:
         print(f"NOTE: {len(missing)} installed CJK fonts are NOT in the map.")

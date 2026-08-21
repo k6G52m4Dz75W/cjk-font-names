@@ -7,6 +7,33 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.6 — 2026-08-20
+- **Face-level enumeration aligned with `queryLocalFonts()`.** The enumeration
+  core is now `all_faces()`: every face reports `family` (nameID 16 typographic
+  family), `style` (nameID 2), `fullName` (nameID 4), `postscriptName`
+  (nameID 6), `weight`, and whether it is a variable font.
+- **Variable fonts expand their `fvar` named instances.** Each named instance
+  becomes its own face — 思源黑体 (Noto Sans SC) 7 instances (Thin 100 / Light
+  300 / DemiLight 350 / Regular 400 / Medium 500 / Bold 700 / Black 900),
+  思源宋体 7 instances (incl. **SemiBold 600**), Bahnschrift 15 upright
+  instances (5 weights × 3 widths). Each carries its instance PostScript name
+  (e.g. `NotoSansSC-Thin`). This is the exact data source behind
+  `queryLocalFonts()` returning one entry per face.
+- **Fix: variant faces no longer misreported as mismatches.** Both `family`
+  and the localized name now prefer nameID 16 (typographic), so multi-weight
+  variants (等线 Light, 微软雅黑 Light, Yu Gothic Light, …) no longer read as
+  conflicting with their base family. Mismatches dropped 20 → 0.
+- **Fix: duplicate enumeration.** Windows paths are deduped via
+  `os.path.realpath()` (different `%APPDATA%` casing enumerated the same font
+  twice).
+- **New `--faces` command** prints the `queryLocalFonts`-view per-face list
+  (family / style / weight / variable? / PostScript name) for auditing the
+  machine's font variants.
+- Data fixes: `Alibaba Health Font 2.0 CN` aligned to the real localized name;
+  added base keys `ChillRoundF` (寒蝉全圆体), `Coca-Cola Care Font`
+  (可口可乐在乎体), `FZFW Qing Yin TiS` (方正FW轻吟体 简). Map now **164**
+  entries / **82** validated.
+
 ### v1.5 — 2026-08-17
 - **Read 方正字加 `activation.json` as an authoritative font source.** The
   manifest at `%APPDATA%\founderfont\activation\activation.json` maps every
@@ -83,19 +110,26 @@ the system locale — so a Chinese UI cannot show `SimSun` as 宋体.
   `_validated` provenance list (entries verified against a real system).
 - `validate.py` — **validates the map against the fonts actually installed on
   this machine**, using `fonttools` to read each font's `name` table. Doubles
-  as a generator: `--add` folds newly found fonts into the map.
-- `CHANGELOG.md` — version history.
+  as a generator: `--add` folds newly found fonts into the map. Version history
+  is the Changelog above.
 
 ## validate.py
 
-For every installed font it reads the English family name (nameID 1, en) and the
-localized family name (nameID 1, zh/ja/ko). It then:
+For every installed font it enumerates **each face** (mirroring the
+`queryLocalFonts()` view), reading the typographic family (nameID 16), the
+localized family (nameID 16/1, zh/ja/ko), style, PostScript name and weight.
+It then:
 
 1. Checks that every installed font that is a key in the map has a matching
    value — catching wrong or mismatched entries (e.g. `Yu Gothic` → 游黑体,
    which the system reports as 游ゴシック).
 2. Reports CJK fonts installed locally but **missing** from the map, and with
    `--add` appends them automatically.
+3. `--faces` prints the `queryLocalFonts`-view per-face list (family / style /
+   weight / variable? / PostScript name). **Variable fonts** (with an `fvar`
+   table) expand each named instance (e.g. 思源黑体 Thin/Light/DemiLight/
+   Regular/Medium/Bold/Black); static fonts list each variant face (e.g.
+   微软雅黑 Regular/Light/Bold).
 
 ```bash
 pip install fonttools
@@ -103,6 +137,9 @@ pip install fonttools
 # Check and auto-extend the map from your system fonts
 python validate.py cjk-font-names.json
 python validate.py cjk-font-names.json --add
+
+# Print the per-face list (queryLocalFonts view)
+python validate.py cjk-font-names.json --faces
 ```
 
 ### Font sources

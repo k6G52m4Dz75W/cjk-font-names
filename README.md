@@ -6,6 +6,29 @@
 
 ## 更新日志
 
+### v1.6 — 2026-08-20
+- **变体级（face）枚举对齐 `queryLocalFonts()`。** 重写枚举核心为
+  `all_faces()`：每个 face 报告 `family`（nameID 16 typographic 家族名）、
+  `style`（nameID 2）、`fullName`（nameID 4）、`postscriptName`（nameID 6）、
+  `weight`、是否可变。
+- **可变字体展开 fvar 命名实例。** 带 `fvar` 表的字体把每个命名实例展开为独立
+  face——思源黑体（Noto Sans SC）7 实例（Thin 100 / Light 300 / DemiLight 350 /
+  Regular 400 / Medium 500 / Bold 700 / Black 900）、思源宋体 7 实例（含
+  **SemiBold 600**）、Bahnschrift 15 个 upright 实例（5 字重 × 3 压缩度）。每个
+  实例带其 PostScript 名（如 `NotoSansSC-Thin`）。这是 `queryLocalFonts()`
+  每 face 一条的数据源。
+- **修复变体误报 mismatch。** `family`/本地化名都改用 nameID 16（typographic）
+  优先——多字重字体的变体（等线 Light、微软雅黑 Light、Yu Gothic Light 等）
+  不再因 nameID 1 带变体后缀而被误判为与基础 family 冲突。mismatch 从 20 → 0。
+- **修复重复枚举。** Windows 路径按 `os.path.realpath()` 去重（`%APPDATA%`
+  大小写差异导致同一字体被枚举两次）。
+- **新增 `--faces` 命令**：打印 `queryLocalFonts` 视角的 face 级清单
+  （family/style/weight/是否可变/PostScript 名），便于核对本机字体变体。
+- 数据修正：`Alibaba Health Font 2.0 CN` 对齐系统实际本地化名；补充
+  `ChillRoundF`（寒蝉全圆体）、`Coca-Cola Care Font`（可口可乐在乎体）、
+  `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。映射表 **164** 条 /
+  **82** validated。
+
 ### v1.5 — 2026-08-17
 - **读取方正"字加" `activation.json` 作为权威字体来源。** 位于
   `%APPDATA%\founderfont\activation\activation.json` 的清单记录了每个已激活
@@ -73,17 +96,22 @@ API](https://developer.mozilla.org/en-US/docs/Web/API/Window/queryLocalFonts)
 - `cjk-font-names.json` — 映射数据（`{ "Family": "本地化名", ... }`），含
   `_validated` 溯源列表（经真实系统验证过的条目）。
 - `validate.py` — **基于本机真实安装的字体校验映射表**，用 `fonttools` 读取每个
-  字体的 `name` 表；也可作为生成器，用 `--add` 自动补入新发现的字体。
-- `CHANGELOG.md` — 版本历史。
+  字体的 `name` 表；也可作为生成器，用 `--add` 自动补入新发现的字体。版本历史见
+  上方"更新日志"。
 
 ## validate.py
 
-对每个已安装字体，读取其英文家族名（nameID 1, en）和本地化家族名（nameID 1,
-zh/ja/ko），然后：
+枚举本机每个已安装字体的**每个 face**（对齐 `queryLocalFonts()` 的视角），
+读取其 typographic 家族名（nameID 16）、本地化家族名（nameID 16/1 zh-ja-ko）、
+style、PostScript 名和字重，然后：
 
 1. 校验：凡是映射表里有的 key（且本机已安装），其 value 必须和系统 name 表一致
    ——能抓出错配（例如 `Yu Gothic` → 游黑体，系统实为"游ゴシック"）。
 2. 报告：本机已安装、但映射表**缺失**的中文字体；用 `--add` 可自动补入。
+3. `--faces`：打印 `queryLocalFonts` 视角的 face 级清单（family / style / 字重 /
+   是否可变 / PostScript 名）。**可变字体**（有 `fvar` 表）会展开每个命名实例
+   （如思源黑体 Thin/Light/DemiLight/Regular/Medium/Bold/Black），静态字体列出
+   每个变体面（如微软雅黑 Regular/Light/Bold）。
 
 ```bash
 pip install fonttools
@@ -91,6 +119,9 @@ pip install fonttools
 # 检查，并从系统字体自动扩充映射表
 python validate.py cjk-font-names.json
 python validate.py cjk-font-names.json --add
+
+# 打印 face 级清单（queryLocalFonts 视角）
+python validate.py cjk-font-names.json --faces
 ```
 
 ### 字体来源
