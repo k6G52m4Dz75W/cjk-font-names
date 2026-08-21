@@ -31,8 +31,16 @@ A mapping from English font **family names** to localized
   machine's font variants.
 - Data fixes: `Alibaba Health Font 2.0 CN` aligned to the real localized name;
   added base keys `ChillRoundF` (寒蝉全圆体), `Coca-Cola Care Font`
-  (可口可乐在乎体), `FZFW Qing Yin TiS` (方正FW轻吟体 简). Map now **164**
-  entries / **82** validated.
+  (可口可乐在乎体), `FZFW Qing Yin TiS` (方正FW轻吟体 简).
+- **Unified map-key standard = queryLocalFonts `family` (nameID 16 typographic
+  first, nameID 1 fallback), applied consistently.** Removed 18 stale keys from
+  the old v1.3 standard (nameID-1 based, weight-suffixed
+  Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E, plus the
+  CJK-keyed 寒蝉全圆体) — queryLocalFonts never returns these as `family`.
+  **Cleared `_validated` and re-validated fully under the new standard:** map
+  now **146** entries / **64** validated, 0 mismatches. Variant info (weight/
+  style) is left to the consumer (ReadAny) via queryLocalFonts `style`/`fullName`
+  instead of being folded into map keys.
 
 ### v1.5 — 2026-08-17
 - **Read 方正字加 `activation.json` as an authoritative font source.** The

@@ -26,8 +26,15 @@
   （family/style/weight/是否可变/PostScript 名），便于核对本机字体变体。
 - 数据修正：`Alibaba Health Font 2.0 CN` 对齐系统实际本地化名；补充
   `ChillRoundF`（寒蝉全圆体）、`Coca-Cola Care Font`（可口可乐在乎体）、
-  `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。映射表 **164** 条 /
-  **82** validated。
+  `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。
+- **统一映射表 key 标准 = queryLocalFonts 的 `family`（nameID 16 typographic
+  优先，nameID 1 兜底），一以贯之。** 删除 18 条旧标准残留 key（带变体后缀的
+  Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E，以及中文名作 key
+  的 `寒蝉全圆体`）——它们源自 v1.3 用 nameID 1（带后缀）做 key，queryLocalFonts
+  永远不会以这些名字返回 `family`，属死数据。**清空 `_validated` 并按新标准
+  全量重验**：映射表 **146** 条 / **64** validated，0 mismatch。变体信息（字重/
+  风格）改由消费方（ReadAny）用 queryLocalFonts 的 `style`/`fullName` 字段处理，
+  不再塞进映射表 key。
 
 ### v1.5 — 2026-08-17
 - **读取方正"字加" `activation.json` 作为权威字体来源。** 位于
