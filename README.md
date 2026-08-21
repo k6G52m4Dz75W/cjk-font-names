@@ -26,7 +26,7 @@
   （family/style/weight/是否可变/PostScript 名），便于核对本机字体变体。
 - 数据修正：`Alibaba Health Font 2.0 CN` 对齐系统实际本地化名；补充
   `ChillRoundF`（寒蝉全圆体）、`Coca-Cola Care Font`（可口可乐在乎体）、
-  `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。
+   `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。
 - **统一映射表 key 标准 = queryLocalFonts 的 `family`（nameID 16 typographic
   优先，nameID 1 兜底），一以贯之。** 删除 18 条旧标准残留 key（带变体后缀的
   Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E，以及中文名作 key
@@ -35,6 +35,15 @@
   全量重验**：映射表 **146** 条 / **64** validated，0 mismatch。变体信息（字重/
   风格）改由消费方（ReadAny）用 queryLocalFonts 的 `style`/`fullName` 字段处理，
   不再塞进映射表 key。
+- **新增 `_manual` 溯源标记。** 区分"系统验证"与"人工改写"：`_validated` 里的
+  key 值来自系统 name 表（可信）；`_manual` 里的 key 值是**人工写的中文显示名**，
+  系统 name 表里没有——典型如 `Noto Sans SC` → 思源黑体（Noto Sans SC）、
+  `Noto Serif SC` → 思源宋体（Noto Serif SC）（这两个 VF 的 name 表只有英文，
+  中文名是人工补充的，本就该与系统不同）。`_manual` 的 key 不进入 `_validated`，
+  校验时豁免（不报 mismatch），全量严格对照确认 0 mismatch、无回退。
+- **`--faces` 输出全部 face。** 移除 CJK 过滤——现在打印 `queryLocalFonts()`
+  返回的**每个** face（573 条，含西文 Arial/Calibri/Segoe UI 等），与浏览器 API
+  逐条对应（此前只显示 194 条 CJK/可变 face）。
 
 ### v1.5 — 2026-08-17
 - **读取方正"字加" `activation.json` 作为权威字体来源。** 位于
@@ -365,9 +374,13 @@ React Native JS ┴──────────────► 原生字体扫
 
 1. **已验证**（列于 `_validated`）——在某一台真实机器上经 fonttools 从其 name 表
    直接读出。最可信，任何争议都以此为准。
-2. **来源收录**——来自公开对照表（张鑫旭、dute.org 等）。较可靠，但可能有笔误
+2. **人工改写**（列于 `_manual`）——系统 name 表里**没有**这个本地化名（通常是该
+   字体只有英文名），中文显示名是人为补充的、有意与系统不同。`_validated` 与
+   `_manual` 互斥：同一 key 不会同时出现在两者。消费方可据此区分"系统这么叫它"
+   与"我们给它起的名字"。
+3. **来源收录**——来自公开对照表（张鑫旭、dute.org 等）。较可靠，但可能有笔误
    （例如思源宋体被误标为 Sans）。
-3. **手写**——无外部来源，尽力而为。
+4. **手写**——无外部来源，尽力而为。
 
 所以 `Microsoft JhengHei` 保持"微軟正黑體"（已验证的繁体读法），即使公开表写的是
 简体"微软正黑"——已验证的优先。

@@ -210,5 +210,9 @@
     "SimSun",
     "YouYuan",
     "Yu Gothic"
+  ],
+  "_manual": [
+    "Noto Sans SC",
+    "Noto Serif SC"
   ]
 }

@@ -41,6 +41,17 @@ A mapping from English font **family names** to localized
   now **146** entries / **64** validated, 0 mismatches. Variant info (weight/
   style) is left to the consumer (ReadAny) via queryLocalFonts `style`/`fullName`
   instead of being folded into map keys.
+- **New `_manual` provenance marker.** Distinguishes "system-verified" from
+  "hand-written": `_validated` values come from a real system's name table;
+  `_manual` values are **hand-written CJK display names that the system's name
+  table does not have** — typically fonts that only ship an English name, e.g.
+  `Noto Sans SC` → 思源黑体（Noto Sans SC）, `Noto Serif SC` →
+  思源宋体（Noto Serif SC）. `_manual` keys never enter `_validated` and are
+  exempt from validation (no mismatch reported); a strict full check confirms 0
+  mismatches / no regression.
+- **`--faces` lists ALL faces.** Removed the CJK filter — it now prints every
+  face `queryLocalFonts()` returns (573, incl. Latin Arial/Calibri/Segoe UI),
+  one row per browser API record (previously only 194 CJK/variable faces).
 
 ### v1.5 — 2026-08-17
 - **Read 方正字加 `activation.json` as an authoritative font source.** The
@@ -386,9 +397,14 @@ Each entry carries a provenance rank, and conflicts resolve to the highest:
 
 1. **validated** (listed in `_validated`) — read directly from a real system's
    name table via fonttools on some machine. Most trustworthy; wins any dispute.
-2. **source-sourced** — from published tables (zhangxinxu, dute.org, ...).
+2. **manual** (listed in `_manual`) — the system's name table has no such
+   localized name (the font typically ships English only); the CJK display name
+   is a hand-written choice that intentionally differs from the system.
+   `_validated` and `_manual` are mutually exclusive for a given key. Consumers
+   can tell "the system calls it this" from "we gave it this name".
+3. **source-sourced** — from published tables (zhangxinxu, dute.org, ...).
    Reliable but can contain typos (e.g. 思源宋体 mislabeled as Sans).
-3. **hand-written** — no external source, best-effort.
+4. **hand-written** — no external source, best-effort.
 
 So `Microsoft JhengHei` stays 微軟正黑體 (the validated Traditional reading) even
 though published tables list the Simplified 微软正黑 — validated wins.

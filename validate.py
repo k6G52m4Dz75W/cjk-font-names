@@ -321,6 +321,11 @@ def main() -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
     # "_validated" holds family keys verified against a real system's name table.
     validated = set(data.pop("_validated", []))
+    # "_manual" holds family keys whose value is a HAND-WRITTEN display name,
+    # NOT read from the system name table — e.g. Noto Sans SC/Serif SC, whose
+    # name tables carry no CJK name, so the localized value is a manual choice
+    # that intentionally differs from the system's English loc.
+    manual = set(data.pop("_manual", []))
 
     files = font_files()
     print(f"Enumerated {len(files)} font files.")
@@ -337,6 +342,11 @@ def main() -> int:
             loc = face["loc"]
             if args.faces:
                 face_records.append(face)
+            # Manual display names intentionally differ from the system's name
+            # table (e.g. Noto Sans SC -> 思源黑体（Noto Sans SC）) — skip them
+            # in both the CJK-filtered and strict full checks.
+            if en in manual:
+                continue
             if not (en and loc and CJK.search(loc)):
                 continue
             if en in data:
@@ -383,20 +393,24 @@ def main() -> int:
     # Persist whenever --add: fold the newly verified keys back into the map.
     if args.add:
         print(f"Writing {path} with {len(validated)} validated keys.")
-        path.write_text(_dump(data, validated) + "\n", encoding="utf-8")
+        path.write_text(_dump(data, validated, manual) + "\n", encoding="utf-8")
 
     unvalidated = [k for k in data if k not in validated]
     print(f"Validated: {len(validated)}/{len(data)} entries "
           f"({len(unvalidated)} not yet verified).")
+    if manual:
+        print(f"Manual (hand-written display names, not system-verified): "
+              f"{len(manual)} -> {', '.join(sorted(manual))}")
     if unvalidated:
         print("  Not verified:", ", ".join(sorted(unvalidated)[:15]))
 
     return 1 if problems else 0
 
 
-def _dump(data: dict, validated: set) -> str:
+def _dump(data: dict, validated: set, manual: set) -> str:
     out = dict(sorted(data.items()))
     out["_validated"] = sorted(validated)
+    out["_manual"] = sorted(manual)
     return json.dumps(out, ensure_ascii=False, indent=2)
 
 
