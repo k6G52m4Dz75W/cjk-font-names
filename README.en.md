@@ -133,8 +133,10 @@ It then:
    which the system reports as 游ゴシック).
 2. Reports CJK fonts installed locally but **missing** from the map, and with
    `--add` appends them automatically.
-3. `--faces` prints the `queryLocalFonts`-view per-face list (family / style /
-   weight / variable? / PostScript name). **Variable fonts** (with an `fvar`
+3. `--faces` prints the `queryLocalFonts`-view **full** per-face list (family /
+   style / weight / variable? / PostScript name) — one row per record that the
+   browser's `queryLocalFonts()` actually returns (500+, including all Latin
+   fonts like Arial / Calibri / Segoe UI). **Variable fonts** (with an `fvar`
    table) expand each named instance (e.g. 思源黑体 Thin/Light/DemiLight/
    Regular/Medium/Bold/Black); static fonts list each variant face (e.g.
    微软雅黑 Regular/Light/Bold).

@@ -335,11 +335,7 @@ def main() -> int:
         for face in all_faces(p):
             en = face["family"]
             loc = face["loc"]
-            if args.faces and (
-                face["variable"]
-                or CJK.search(loc)
-                or CJK.search(en or "")
-            ):
+            if args.faces:
                 face_records.append(face)
             if not (en and loc and CJK.search(loc)):
                 continue
@@ -362,7 +358,7 @@ def main() -> int:
 
     if args.faces:
         face_records.sort(key=lambda r: (r["family"] or "", r["style"] or ""))
-        print(f"\n{len(face_records)} CJK faces (queryLocalFonts view):")
+        print(f"\n{len(face_records)} faces (queryLocalFonts view):")
         print(f"{'FAMILY':<32} {'STYLE':<14} {'W':<5} {'VAR':<5} PS-NAME")
         for r in face_records:
             fam = (r["family"] or "")[:31]

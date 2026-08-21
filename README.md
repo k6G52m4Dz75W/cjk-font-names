@@ -115,10 +115,12 @@ style、PostScript 名和字重，然后：
 1. 校验：凡是映射表里有的 key（且本机已安装），其 value 必须和系统 name 表一致
    ——能抓出错配（例如 `Yu Gothic` → 游黑体，系统实为"游ゴシック"）。
 2. 报告：本机已安装、但映射表**缺失**的中文字体；用 `--add` 可自动补入。
-3. `--faces`：打印 `queryLocalFonts` 视角的 face 级清单（family / style / 字重 /
-   是否可变 / PostScript 名）。**可变字体**（有 `fvar` 表）会展开每个命名实例
-   （如思源黑体 Thin/Light/DemiLight/Regular/Medium/Bold/Black），静态字体列出
-   每个变体面（如微软雅黑 Regular/Light/Bold）。
+3. `--faces`：打印 `queryLocalFonts` 视角的**全部** face 级清单（family / style /
+   字重 / 是否可变 / PostScript 名）——与浏览器 `queryLocalFonts()` 返回的每条
+   记录一一对应（约 500+ 条，含西文 Arial/Calibri/Segoe UI 等全部字体）。
+   **可变字体**（有 `fvar` 表）会展开每个命名实例（如思源黑体
+   Thin/Light/DemiLight/Regular/Medium/Bold/Black），静态字体列出每个变体面
+   （如微软雅黑 Regular/Light/Bold）。
 
 ```bash
 pip install fonttools
