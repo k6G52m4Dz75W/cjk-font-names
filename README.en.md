@@ -1,4 +1,4 @@
-# cjk-font-names
+﻿# cjk-font-names
 
 **English** | [中文](README.md)
 
@@ -18,7 +18,7 @@ A mapping from English font **family names** to localized
   same on macOS, proving the map is cross-platform correct). Map now **257**
   entries / **179** validated / **6** manual.
 
-### v1.11 — 2026-08-20
+### v1.11 — 2026-08-22
 - **`CJK_FONT_EXTRA_DIRS` now cross-platform.** Extracted `_extra_font_dirs()`
   and applied it on every platform (was Windows-only); dedicated cross-platform
   section in the README.
@@ -34,7 +34,7 @@ A mapping from English font **family names** to localized
   distinguishes macOS CoreText (native) from Linux fontconfig (unified system /
   per-user dirs).
 
-### v1.10 — 2026-08-20
+### v1.10 — 2026-08-22
 - **Manual CJK display names for common UI variants (`_manual` extended).**
   System name tables ship English-only for several CJK UI variants that Chinese
   readers meet often, so conventional CJK names were added following the
@@ -47,7 +47,7 @@ A mapping from English font **family names** to localized
   symbol), HP/MS Reference edge fonts (no conventional CJK name). Map now
   **150** entries / **64** validated / **6** manual.
 
-### v1.9 — 2026-08-20
+### v1.9 — 2026-08-22
 - **New `_manual` provenance marker.** Distinguishes "system-verified" from
   "hand-written": `_validated` values come from a real system's name table;
   `_manual` values are **hand-written CJK display names that the system's name
@@ -57,12 +57,12 @@ A mapping from English font **family names** to localized
   validation (no mismatch reported); a strict full check confirms 0 mismatches /
   no regression. `validate.py` reports the manual count.
 
-### v1.8 — 2026-08-20
+### v1.8 — 2026-08-22
 - **`--faces` lists ALL faces.** Removed the CJK filter — it now prints every
   face `queryLocalFonts()` returns (573, incl. Latin Arial/Calibri/Segoe UI),
   one row per browser API record (previously only 194 CJK/variable faces).
 
-### v1.7 — 2026-08-20
+### v1.7 — 2026-08-22
 - **Unified map-key standard = queryLocalFonts `family` (nameID 16 typographic
   first, nameID 1 fallback), applied consistently.** Removed 18 stale keys from
   the old v1.3 standard (nameID-1 based, weight-suffixed
@@ -73,7 +73,7 @@ A mapping from English font **family names** to localized
   style) is left to the consumer (ReadAny) via queryLocalFonts `style`/`fullName`
   instead of being folded into map keys.
 
-### v1.6 — 2026-08-20
+### v1.6 — 2026-08-22
 - **Face-level enumeration aligned with `queryLocalFonts()`.** The enumeration
   core is now `all_faces()`: every face reports `family` (nameID 16 typographic
   family), `style` (nameID 2), `fullName` (nameID 4), `postscriptName`

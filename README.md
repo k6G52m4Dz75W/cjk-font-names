@@ -1,4 +1,4 @@
-# cjk-font-names
+﻿# cjk-font-names
 
 [English](README.en.md) | **中文**
 
@@ -16,7 +16,7 @@
   交叉验证一致，证明映射表跨平台正确）。映射表 **257** 条 / **179** validated /
   **6** manual。
 
-### v1.11 — 2026-08-20
+### v1.11 — 2026-08-22
 - **`CJK_FONT_EXTRA_DIRS` 跨平台生效。** 提取公共 `_extra_font_dirs()`，从仅
   Windows 扩展到所有平台；README 增加独立跨平台说明。
 - **macOS 改用原生 CoreText 枚举（纯 ctypes）。** `_macos_coretext_fonts()`
@@ -29,7 +29,7 @@
 - **字体来源文档重写。** Windows 的字加条目归并为一条；macOS/Linux 说明区分
   CoreText（原生）与 fontconfig（Linux 统一系统/用户目录）。
 
-### v1.10 — 2026-08-20
+### v1.10 — 2026-08-22
 - **常见中文字体家族的 UI 变体人工命名（`_manual` 扩充）。** 系统 name 表对这些
   UI 变体仅有英文名，但中文读者常遇，故补充约定俗成中文名，沿用**同族已验证名 +
   变体后缀**：
@@ -41,7 +41,7 @@
   HP/MS Reference 等边缘字体（无约定俗成中文名）。映射表 **150** 条 /
   **64** validated / **6** manual。
 
-### v1.9 — 2026-08-20
+### v1.9 — 2026-08-22
 - **新增 `_manual` 溯源标记。** 区分"系统验证"与"人工改写"：`_validated` 里的
   key 值来自系统 name 表（可信）；`_manual` 里的 key 值是**人工写的中文显示名**，
   系统 name 表里没有——如 `Noto Sans SC` → 思源黑体（Noto Sans SC）、`Noto Serif
@@ -49,12 +49,12 @@
   的 key 不进入 `_validated`，校验时豁免（不报 mismatch），全量严格对照确认
   0 mismatch、无回退。`validate.py` 输出报告显示 manual 数。
 
-### v1.8 — 2026-08-20
+### v1.8 — 2026-08-22
 - **`--faces` 输出全部 face。** 移除 CJK 过滤——现在打印 `queryLocalFonts()`
   返回的**每个** face（573 条，含西文 Arial/Calibri/Segoe UI 等），与浏览器 API
   逐条对应（此前只显示 194 条 CJK/可变 face）。
 
-### v1.7 — 2026-08-20
+### v1.7 — 2026-08-22
 - **统一映射表 key 标准 = queryLocalFonts 的 `family`（nameID 16 typographic
   优先，nameID 1 兜底），一以贯之。** 删除 18 条旧标准残留 key（带变体后缀的
   Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E，以及中文名作 key
@@ -64,7 +64,7 @@
   风格）改由消费方（ReadAny）用 queryLocalFonts 的 `style`/`fullName` 字段处理，
   不再塞进映射表 key。
 
-### v1.6 — 2026-08-20
+### v1.6 — 2026-08-22
 - **变体级（face）枚举对齐 `queryLocalFonts()`。** 重写枚举核心为
   `all_faces()`：每个 face 报告 `family`（nameID 16 typographic 家族名）、
   `style`（nameID 2）、`fullName`（nameID 4）、`postscriptName`（nameID 6）、
