@@ -7,6 +7,17 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.12 — 2026-08-22
+- **macOS verified on a real machine (thanks
+  [carlchina](https://github.com/carlchina/)).** Ran `validate.py --add` on
+  macOS; the CoreText ctypes enumeration works, adding **115** macOS-only fonts,
+  all validated: the full PingFang family (SC/TC/HK/MO + UI/Watch variants +
+  `.PingFang` dot-prefixed hidden fonts), Adobe CJK (Adobe 黑体/宋体/楷体/仿宋/
+  明體), Japanese (Hiragino/小塚/游明朝/筑紫), Korean (Nanum/BM), 造字工房, 优设,
+  得意黑, etc. **0 conflicts** (every Windows-validated entry cross-checks the
+  same on macOS, proving the map is cross-platform correct). Map now **257**
+  entries / **179** validated / **6** manual.
+
 ### v1.11 — 2026-08-20
 - **`CJK_FONT_EXTRA_DIRS` now cross-platform.** Extracted `_extra_font_dirs()`
   and applied it on every platform (was Windows-only); dedicated cross-platform
@@ -243,14 +254,51 @@ platform's localized names.
 ## Fonts
 | English family | Localized name | Validated |
 |---|---|---|
+| .Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
+| .PingFang HK | .苹方-港 | ✅ |
+| .PingFang MO | .苹方-澳 | ✅ |
+| .PingFang SC | .苹方-简 | ✅ |
+| .PingFang TC | .苹方-繁 | ✅ |
+| .PingFang UI HK | .苹方 UI-港 | ✅ |
+| .PingFang UI JA | .苹方 UI-日 | ✅ |
+| .PingFang UI MO | .苹方 UI-澳 | ✅ |
+| .PingFang UI SC | .苹方 UI-简 | ✅ |
+| .PingFang UI TC | .苹方 UI-繁 | ✅ |
+| .PingFang UI Watch HK | .苹方 UI Watch-港 | ✅ |
+| .PingFang UI Watch JA | .苹方 UI Watch-日 | ✅ |
+| .PingFang UI Watch MO | .苹方 UI Watch-澳 | ✅ |
+| .PingFang UI Watch SC | .苹方 UI Watch-简 | ✅ |
+| .PingFang UI Watch TC | .苹方 UI Watch-繁 | ✅ |
+| .PingFang Watch HK | .苹方 Watch-港 | ✅ |
+| .PingFang Watch MO | .苹方 Watch-澳 | ✅ |
+| .PingFang Watch SC | .苹方 Watch-简 | ✅ |
+| .PingFang Watch TC | .苹方 Watch-繁 | ✅ |
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
+| Adobe Fan Heiti Std | Adobe 繁黑體 Std | ✅ |
+| Adobe Fangsong Std | Adobe 仿宋 Std | ✅ |
+| Adobe Gothic Std | Adobe 고딕 Std | ✅ |
+| Adobe Heiti Std | Adobe 黑体 Std | ✅ |
+| Adobe Kaiti Std | Adobe 楷体 Std | ✅ |
+| Adobe Ming Std | Adobe 明體 Std | ✅ |
+| Adobe Myungjo Std | Adobe 명조 Std | ✅ |
+| Adobe Song Std | Adobe 宋体 Std | ✅ |
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
 | Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| BM Dohyeon | 배달의민족 도현 | ✅ |
+| BM Hanna 11yrs Old | 배달의민족 한나는 열한살 | ✅ |
+| BM Hanna Air | 배달의민족 한나체 Air | ✅ |
+| BM Hanna Pro | 배달의민족 한나체 Pro | ✅ |
+| BM Jua | 배달의민족 주아 | ✅ |
+| BM Kirang Haerang | 배달의민족 기랑해랑 | ✅ |
+| BM Yeonsung | 배달의민족 연성 | ✅ |
 | Baoli SC | 报隶（简体） |  |
+| Baoli TC | 报隶-繁 | ✅ |
 | Batang | 바탕 |  |
+| BiauKaiHK | 標楷體-港澳 | ✅ |
+| BiauKaiTC | 標楷體-繁 | ✅ |
 | ChillRoundF | 寒蝉全圆体 | ✅ |
 | Coca-Cola Care Font | 可口可乐在乎体 | ✅ |
 | DengXian | 等线 | ✅ |
@@ -273,6 +321,9 @@ platform's localized names.
 | FZHuaSiKeXianTiS | 方正华思刻线体 简 | ✅ |
 | FZJunTiS | 方正筠体 简 | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
+| FZLanTingHei-R-GBK | 方正兰亭黑_GBK | ✅ |
+| FZLanTingHeiS-B-GB | 方正兰亭粗黑简体 | ✅ |
+| FZLanTingHeiS-R-GB | 方正兰亭黑简体 | ✅ |
 | FZLanTingYuan-R-GBK | 方正兰亭圆_GBK | ✅ |
 | FZLanTingYuanS-EB-GB | 方正兰亭圆简体_大 | ✅ |
 | FZLiBian-S02S | 方正隶变简体 |  |
@@ -305,11 +356,13 @@ platform's localized names.
 | FZZJ-YRXFTJW | 方正字迹-依然侠风体 简 | ✅ |
 | FZZUANSTJF_ZHONG--GBK1-0 | 方正钻石体 简繁 DemiBold |  |
 | FZZhunYuan-M02 | 方正准圆_GBK | ✅ |
-| FZZhunYuan-M02S | 方正准圆简体 |  |
+| FZZhunYuan-M02S | 方正准圆简体 | ✅ |
 | FZZongYi-M05S | 方正综艺简体 |  |
 | FZZuanShiTiJF | 方正钻石体 简繁 | ✅ |
 | FangSong | 仿宋 | ✅ |
 | FangSong_GB2312 | 仿宋_GB2312 |  |
+| GJJZhongQian-M16S | 迷你简中倩 | ✅ |
+| Glow Sans SC | 未来荧黑 | ✅ |
 | Gulim | 굴림 |  |
 | HYChengXingJ | 汉仪程行体 |  |
 | HYDaHeiJ | 汉仪大黑简 |  |
@@ -325,20 +378,48 @@ platform's localized names.
 | HYShangWeiShouShuW | 汉仪尚魏手书 |  |
 | HYXiaoMaiTiJ | 汉仪小麦体 |  |
 | HYYaKuHeiW | 汉仪雅酷黑 |  |
-| Hannotate SC | 手札体-简 |  |
+| HYZhongJianHeiJ | 汉仪中简黑简 | ✅ |
+| HYZongYiJ | 汉仪综艺体简 | ✅ |
+| HanaMin | 花園明朝 | ✅ |
+| Hannotate SC | 手札体-简 | ✅ |
+| Hannotate TC | 手札体-繁 | ✅ |
+| HanziPen SC | 翩翩体-简 | ✅ |
+| HanziPen TC | 翩翩体-繁 | ✅ |
 | Hanzipen SC | 翩翩体-简 |  |
 | HarmonyOS Sans SC | 鸿蒙 HarmonyOS Sans |  |
-| Hiragino Kaku Gothic ProN | ヒラギノ角ゴ ProN |  |
-| Hiragino Mincho ProN | ヒラギノ明朝 ProN |  |
+| Heiti SC | 黑体-简 | ✅ |
+| Heiti TC | 黑体-繁 | ✅ |
+| Hiragino Kaku Gothic Pro | ヒラギノ角ゴ Pro | ✅ |
+| Hiragino Kaku Gothic ProN | ヒラギノ角ゴ ProN | ✅ |
+| Hiragino Kaku Gothic Std | ヒラギノ角ゴ Std | ✅ |
+| Hiragino Kaku Gothic StdN | ヒラギノ角ゴ StdN | ✅ |
+| Hiragino Maru Gothic Pro | ヒラギノ丸ゴ Pro | ✅ |
+| Hiragino Maru Gothic ProN | ヒラギノ丸ゴ ProN | ✅ |
+| Hiragino Mincho Pro | ヒラギノ明朝 Pro | ✅ |
+| Hiragino Mincho ProN | ヒラギノ明朝 ProN | ✅ |
+| Hiragino Sans | ヒラギノ角ゴシック | ✅ |
 | Hiragino Sans GB | 冬青黑体简 |  |
+| HuXiaoBao-SaoBao | 胡晓波骚包体 | ✅ |
+| HuXiaoBo-NanShen | 胡晓波男神体 | ✅ |
+| HuXiaoBo-ZhenShuai | 胡晓波真帅体 | ✅ |
 | KaiTi | 楷体 | ✅ |
 | KaiTi_GB2312 | 楷体_GB2312 |  |
 | Kaiti SC | 楷体（简体） |  |
 | Kaiti TC | 楷体（繁体） |  |
+| Klee | クレー | ✅ |
+| Kozuka Gothic Pr6N | 小塚ゴシック Pr6N | ✅ |
+| Kozuka Gothic Pro | 小塚ゴシック Pro | ✅ |
+| Kozuka Mincho Pr6N | 小塚明朝 Pr6N | ✅ |
+| Kozuka Mincho Pro | 小塚明朝 Pro | ✅ |
 | LXGW WenKai | 霞鹜文楷 |  |
 | LXGW WenKai Screen | 霞鹜文楷（屏幕版） |  |
-| Lantinghei SC | 兰亭黑-简 |  |
+| Lantinghei SC | 兰亭黑-简 | ✅ |
+| Lantinghei TC | 兰亭黑-繁 | ✅ |
 | LiSu | 隶书 | ✅ |
+| Libian SC | 隶变-简 | ✅ |
+| Libian TC | 隶变-繁 | ✅ |
+| LingWai SC | 凌慧体-简 | ✅ |
+| LingWai TC | 凌慧体-繁 | ✅ |
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
 | MS PGothic | ＭＳ Ｐゴシック | ✅ |
@@ -355,14 +436,25 @@ platform's localized names.
 | MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
 | MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
 | NSimSun | 新宋体 | ✅ |
+| Nanum Brush Script | 나눔손글씨 붓 | ✅ |
+| Nanum Gothic | 나눔고딕 | ✅ |
+| Nanum Myeongjo | 나눔명조 | ✅ |
+| Nanum Pen Script | 나눔손글씨 펜 | ✅ |
 | Noto Sans CJK SC | 思源黑体 |  |
 | Noto Sans SC | 思源黑体（Noto Sans SC） |  |
 | Noto Serif CJK SC | 思源宋体 |  |
 | Noto Serif SC | 思源宋体（Noto Serif SC） |  |
 | PMingLiU-ExtB | 新細明體-ExtB | ✅ |
 | PangMenZhengDao | 庞门正道标题体 | ✅ |
+| PangMenZhengDao-Cu | 庞门正道粗书体 | ✅ |
+| Pangmenzhengdaoqingsongti | 庞门正道轻松体 | ✅ |
+| PingFang HK | 苹方-港 | ✅ |
+| PingFang MO | 苹方-澳 | ✅ |
 | PingFang SC | 苹方 |  |
 | PingFang TC | 苹方（繁体） |  |
+| RTWS DingDing Demo | 造字工房丁丁体演示版 | ✅ |
+| RTWS ShangGothic G0v1 | 造字工房尚黑 G0v1 | ✅ |
+| RTWS YueGothic Trial | 造字工房悦黑体验版 | ✅ |
 | STCaiyun | 华文彩云 | ✅ |
 | STFangsong | 华文仿宋 | ✅ |
 | STHeiti | 华文黑体 |  |
@@ -374,25 +466,51 @@ platform's localized names.
 | STXingkai | 华文行楷 | ✅ |
 | STXinwei | 华文新魏 | ✅ |
 | STZhongsong | 华文中宋 | ✅ |
+| SetoFont | 瀬戸フォント | ✅ |
+| ShouShuti | 手书体 | ✅ |
 | SimHei | 黑体 | ✅ |
+| SimSong | 简宋 | ✅ |
 | SimSun | 宋体 | ✅ |
+| Smiley Sans | 得意黑 | ✅ |
 | Songti SC | 宋体（简体） |  |
 | Songti TC | 宋体（繁体） |  |
-| Source Han Sans CN | 思源黑体 CN |  |
+| Source Han Sans CN | 思源黑体 CN | ✅ |
 | Source Han Sans SC | 思源黑体 |  |
 | Source Han Serif CN | 思源宋体 CN |  |
 | Source Han Serif SC | 思源宋体 |  |
-| Wawati SC | 娃娃体-简 |  |
+| Toppan Bunkyu Gothic | 凸版文久ゴシック | ✅ |
+| Toppan Bunkyu Midashi Gothic | 凸版文久見出しゴシック | ✅ |
+| Toppan Bunkyu Midashi Mincho | 凸版文久見出し明朝 | ✅ |
+| Toppan Bunkyu Mincho | 凸版文久明朝 | ✅ |
+| Tsukushi A Round Gothic | 筑紫A丸ゴシック | ✅ |
+| Tsukushi B Round Gothic | 筑紫B丸ゴシック | ✅ |
+| Wawati SC | 娃娃体-简 | ✅ |
+| Wawati TC | 娃娃体-繁 | ✅ |
 | Weibei SC | 魏碑（简体） |  |
+| Weibei TC | 魏碑-繁 | ✅ |
 | WenQuanYi Micro Hei | 文泉驿微米黑 |  |
-| Xingkai SC | 行楷-简 |  |
+| XianErTi | 贤二体 | ✅ |
+| Xingkai SC | 行楷-简 | ✅ |
+| Xingkai TC | 行楷-繁 | ✅ |
+| YOUSHEhaoshenti | 优设好身体 | ✅ |
 | Yapi SC | 雅痞-简 |  |
+| YouSheBiaoTiHei | 优设标题黑 | ✅ |
 | YouYuan | 幼圆 | ✅ |
 | Yu Gothic | 游ゴシック | ✅ |
 | Yu Gothic UI | 游ゴシック UI |  |
 | Yu Mincho | 游明朝 |  |
+| YuGothic | 游ゴシック体 | ✅ |
+| YuKyokasho | 游教科書体 | ✅ |
+| YuKyokasho Yoko | 游教科書体 横用 | ✅ |
+| YuMincho | 游明朝体 | ✅ |
+| YuMincho +36p Kana | 游明朝体+36ポかな | ✅ |
 | Yuanti SC | 圆体（简体） |  |
 | Yuanti TC | 圆体（繁体） |  |
+| Yuppy SC | 雅痞-简 | ✅ |
+| Yuppy TC | 雅痞-繁 | ✅ |
+| ZhenyanGB | 锐字真言体免费商用 | ✅ |
+| lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
+| 迷你简胖娃 | 迷你简胖娃 | ✅ |
 ## Extension
 
 ### Where the map fits: a hybrid architecture
@@ -458,6 +576,7 @@ though published tables list the Simplified 微软正黑 — validated wins.
 - [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
 - [FindSystemFontsFilename — pure-ctypes CoreText enumeration of macOS fonts (reference for the macOS branch)](https://github.com/moi15moi/FindSystemFontsFilename)
+- [carlchina — provided the macOS verified data (苹方 / Adobe CJK / ja-ko fonts, 115 entries)](https://github.com/carlchina/)
 
 ## License
 
