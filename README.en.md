@@ -7,6 +7,20 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.11 — 2026-08-20
+- **`CJK_FONT_EXTRA_DIRS` now cross-platform.** Extracted `_extra_font_dirs()`
+  and applied it on every platform (was Windows-only); dedicated cross-platform
+  section in the README.
+- **macOS now enumerates via native CoreText.** `_macos_coretext_fonts()` calls
+  `CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors` through PyObjC (the same calls Chromium uses
+  for `queryLocalFonts()`), closer to the browser than fc-list — covers
+  AssetsV2 on-demand and dynamically registered fonts (a dir scan misses those).
+  Falls back to fc-list, then the standard font dirs, when PyObjC is absent.
+- **Rewrote the font-sources doc.** Merged the Windows 字加 items into one;
+  distinguishes macOS CoreText (native) from Linux fontconfig (unified system /
+  per-user dirs).
+
 ### v1.10 — 2026-08-20
 - **Manual CJK display names for common UI variants (`_manual` extended).**
   System name tables ship English-only for several CJK UI variants that Chinese
@@ -208,17 +222,17 @@ python validate.py cjk-font-names.json --faces
 
 **macOS / Linux**:
 
-- **fontconfig (`fc-list`) unifies system-level and per-user dirs** — no
-  registry split like Windows:
-  - System: `/usr/share/fonts/` (Linux) / system dirs (macOS
-    `/System/Library/Fonts`, `/Library/Fonts`)
-  - Per-user: `~/.local/share/fonts/` (Linux; `~/.fonts/` is deprecated) /
-    `~/Library/Fonts` (macOS — where Font Book installs fonts)
-  - fontconfig recursively scans the above by default, and
-    `fc-list --format=%{file}` lists them all in one call — no per-system/per-user
-    enumeration needed.
-- **Note**: macOS has **no `fc-list` by default** (fontconfig is not bundled);
-  run `brew install fontconfig` or use a directory scan instead.
+- **macOS uses native CoreText** (the engine behind Font Book, and how Chromium
+  implements `queryLocalFonts()`): Python calls
+  `CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors` via
+  `pip install pyobjc-framework-CoreText`, reading `kCTFontURLAttribute` per
+  descriptor to get registered font file paths (covers AssetsV2 on-demand and
+  dynamically registered fonts that a directory scan would miss). Font Book
+  installs fonts into `~/Library/Fonts` / `/Library/Fonts`.
+- **Linux uses fontconfig**: `fc-list` unifies system `/usr/share/fonts/` and
+  per-user `~/.local/share/fonts/` (no Windows-style registry split), scanned
+  recursively by default, listed in one call.
 
 Reading the name table is identical cross-platform via fonttools — so this
 doubles as a **generator**: run it on Windows, macOS and Linux to collect each

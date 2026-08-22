@@ -38,6 +38,34 @@ def _utf8():
             pass
 
 
+def _macos_coretext_fonts():
+    """Registered font file paths via native CoreText (macOS only).
+
+    Mirrors Chromium's queryLocalFonts() on macOS:
+    CTFontCollectionCreateFromAvailableFonts -> CreateMatchingFontDescriptors ->
+    read kCTFontURLAttribute per descriptor. Requires
+    `pip install pyobjc-framework-CoreText`; returns a set of file paths
+    (a .ttc collection yields one path, expanded into faces later by
+    fontTools)."""
+    import CoreText
+
+    col = CoreText.CTFontCollectionCreateFromAvailableFonts(
+        {CoreText.kCTFontCollectionRemoveDuplicatesOption: True}
+    )
+    descriptors = CoreText.CTFontCollectionCreateMatchingFontDescriptors(col) or []
+    paths = set()
+    for fd in descriptors:
+        url = CoreText.CTFontDescriptorCopyAttribute(
+            fd, CoreText.kCTFontURLAttribute
+        )
+        if url is None:
+            continue
+        path = getattr(url, "path", None) or str(url)
+        if path:
+            paths.add(path)
+    return paths
+
+
 def _extra_font_dirs():
     """Font files from user-configured extra directories. Reads
     CJK_FONT_EXTRA_DIRS (semicolon-separated paths, any platform) and adds
@@ -189,8 +217,39 @@ def font_files():
         # recorded in activation.json), which would otherwise double-enumerate
         # every such face.
         return sorted({os.path.realpath(f) for f in files if os.path.exists(f)})
-    # macOS/Linux: fontconfig (system + per-user dirs are unified by fontconfig;
-    # no registry split like Windows). Plus CJK_FONT_EXTRA_DIRS.
+    if sys.platform == "darwin":
+        # macOS: native CoreText (what Chromium's queryLocalFonts() uses, and
+        # the engine behind Font Book). Preferred over fontconfig because it
+        # covers AssetsV2 on-demand and dynamically-registered fonts that a
+        # directory scan misses. Falls back to fc-list (if fontconfig happens
+        # to be installed) then to the standard font dirs.
+        files = set()
+        try:
+            files.update(_macos_coretext_fonts())
+        except Exception:
+            pass
+        if not files:
+            try:
+                import subprocess
+                out = subprocess.check_output(
+                    ["fc-list", "--format=%{file}\n"], text=True, errors="replace"
+                )
+                files.update(l.strip() for l in out.splitlines() if l.strip())
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if not files:
+            for d in ("/System/Library/Fonts", "/Library/Fonts",
+                      os.path.expanduser("~/Library/Fonts")):
+                for root, _, fns in os.walk(d):
+                    for fn in fns:
+                        if fn.lower().endswith(
+                            (".ttf", ".ttc", ".otf", ".otc", ".woff", ".woff2")
+                        ):
+                            files.add(os.path.join(root, fn))
+        files.update(_extra_font_dirs())
+        return sorted(f for f in files if os.path.exists(f))
+    # Linux: fontconfig (system /usr/share/fonts + per-user ~/.local/share/fonts
+    # are unified by fontconfig; no registry split like Windows).
     files = set()
     try:
         import subprocess

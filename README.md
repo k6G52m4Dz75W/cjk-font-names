@@ -6,6 +6,17 @@
 
 ## 更新日志
 
+### v1.11 — 2026-08-20
+- **`CJK_FONT_EXTRA_DIRS` 跨平台生效。** 提取公共 `_extra_font_dirs()`，从仅
+  Windows 扩展到所有平台；README 增加独立跨平台说明。
+- **macOS 改用原生 CoreText 枚举。** `_macos_coretext_fonts()` 通过
+  PyObjC 调用 `CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors`（Chromium 实现 `queryLocalFonts()` 的同款
+  调用），比 fc-list 更贴合——覆盖 AssetsV2 按需下载与动态注册的字体（目录扫描
+  会漏）。PyObjC 缺失时依次回退 fc-list、标准字体目录。
+- **字体来源文档重写。** Windows 的字加条目归并为一条；macOS/Linux 说明区分
+  CoreText（原生）与 fontconfig（Linux 统一系统/用户目录）。
+
 ### v1.10 — 2026-08-20
 - **常见中文字体家族的 UI 变体人工命名（`_manual` 扩充）。** 系统 name 表对这些
   UI 变体仅有英文名，但中文读者常遇，故补充约定俗成中文名，沿用**同族已验证名 +
@@ -184,16 +195,15 @@ python validate.py cjk-font-names.json --faces
 
 **macOS / Linux**：
 
-- **fontconfig（`fc-list`）统一管理系统级与用户级目录**，不像 Windows 有注册表
-  分裂：
-  - 系统级：`/usr/share/fonts/`（Linux）/ 系统目录（macOS
-    `/System/Library/Fonts`、`/Library/Fonts`）
-  - 用户级：`~/.local/share/fonts/`（Linux，`~/.fonts/` 已废弃）/
-    `~/Library/Fonts`（macOS，Font Book 安装字体的位置）
-  - fontconfig 默认递归扫描上述目录，`fc-list --format=%{file}` 一次性列出全部，
-    无需按系统/用户分别枚举。
-- **注意**：macOS **默认没有 `fc-list`**（fontconfig 非系统自带），需
-  `brew install fontconfig` 或改用目录扫描。
+- **macOS 用原生 CoreText 枚举**（Font Book 的底层，也是 Chromium 实现
+  `queryLocalFonts()` 的方式）：Python 通过
+  `pip install pyobjc-framework-CoreText` 调用
+  `CTFontCollectionCreateFromAvailableFonts` → `CreateMatchingFontDescriptors`，
+  逐 descriptor 取 `kCTFontURLAttribute` 得到已注册字体文件路径（含 AssetsV2
+  按需下载、动态注册的字体，目录扫描会漏）。Font Book 安装字体到
+  `~/Library/Fonts` / `/Library/Fonts`。
+- **Linux 用 fontconfig**：`fc-list` 统一管理系统级 `/usr/share/fonts/` 与用户级
+  `~/.local/share/fonts/`（无 Windows 注册表分裂），默认递归扫描，一次性列全。
 
 经 fonttools 读取 name 表在跨平台上是完全一致的——所以它同时也是一个**生成器**：
 在 Windows、macOS、Linux 上各跑一次，即可汇总各平台的本地化名。
