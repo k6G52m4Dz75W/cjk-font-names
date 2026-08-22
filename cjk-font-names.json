@@ -98,12 +98,15 @@
   "MS Gothic": "ＭＳ ゴシック",
   "MS Mincho": "MS 明朝",
   "MS PGothic": "ＭＳ Ｐゴシック",
+  "MS UI Gothic": "MS UI ゴシック",
   "Malgun Gothic": "맑은 고딕",
   "Meiryo": "メイリオ",
   "MiSans": "小米 MiSans",
   "MiSans VF": "小米 MiSans VF",
   "Microsoft JhengHei": "微軟正黑體",
+  "Microsoft JhengHei UI": "微軟正黑體 UI",
   "Microsoft YaHei": "微软雅黑",
+  "Microsoft YaHei UI": "微软雅黑 UI",
   "MingLiU-ExtB": "細明體-ExtB",
   "MingLiU_HKSCS-ExtB": "細明體_HKSCS-ExtB",
   "MingLiU_MSCS-ExtB": "細明體_MSCS-ExtB",
@@ -142,6 +145,7 @@
   "Yapi SC": "雅痞-简",
   "YouYuan": "幼圆",
   "Yu Gothic": "游ゴシック",
+  "Yu Gothic UI": "游ゴシック UI",
   "Yu Mincho": "游明朝",
   "Yuanti SC": "圆体（简体）",
   "Yuanti TC": "圆体（繁体）",
@@ -212,7 +216,11 @@
     "Yu Gothic"
   ],
   "_manual": [
+    "MS UI Gothic",
+    "Microsoft JhengHei UI",
+    "Microsoft YaHei UI",
     "Noto Sans SC",
-    "Noto Serif SC"
+    "Noto Serif SC",
+    "Yu Gothic UI"
   ]
 }

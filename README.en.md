@@ -44,11 +44,20 @@ A mapping from English font **family names** to localized
 - **New `_manual` provenance marker.** Distinguishes "system-verified" from
   "hand-written": `_validated` values come from a real system's name table;
   `_manual` values are **hand-written CJK display names that the system's name
-  table does not have** — typically fonts that only ship an English name, e.g.
-  `Noto Sans SC` → 思源黑体（Noto Sans SC）, `Noto Serif SC` →
-  思源宋体（Noto Serif SC）. `_manual` keys never enter `_validated` and are
-  exempt from validation (no mismatch reported); a strict full check confirms 0
-  mismatches / no regression.
+  table does not have**. Two kinds:
+  - **Variable fonts with English-only names**: `Noto Sans SC` →
+    思源黑体（Noto Sans SC）, `Noto Serif SC` → 思源宋体（Noto Serif SC）.
+  - **Common CJK families' UI variants** (system ships English only, readers
+    meet them often): `Microsoft YaHei UI` → 微软雅黑 UI, `Microsoft JhengHei
+    UI` → 微軟正黑體 UI, `Yu Gothic UI` → 游ゴシック UI, `MS UI Gothic` →
+    MS UI ゴシック. Names follow the verified family name + variant suffix
+    (微软雅黑 + UI, 微軟正黑體 + UI, 游ゴシック + UI, ＭＳ ゴシック → MS UI
+    ゴシック). `Microsoft PhagsPa` (Phags-pa), `Segoe UI Symbol` (pure symbol)
+    and HP/MS Reference edge fonts are NOT added (no conventional CJK name /
+    not what CJK readers need).
+  `_manual` keys never enter `_validated` and are exempt from validation (no
+  mismatch reported); a strict full check confirms 0 mismatches / no regression.
+  Map now **150** entries / **64** validated / **6** manual.
 - **`--faces` lists ALL faces.** Removed the CJK filter — it now prints every
   face `queryLocalFonts()` returns (573, incl. Latin Arial/Calibri/Segoe UI),
   one row per browser API record (previously only 194 CJK/variable faces).

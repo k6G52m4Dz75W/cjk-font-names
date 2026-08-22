@@ -37,10 +37,18 @@
   不再塞进映射表 key。
 - **新增 `_manual` 溯源标记。** 区分"系统验证"与"人工改写"：`_validated` 里的
   key 值来自系统 name 表（可信）；`_manual` 里的 key 值是**人工写的中文显示名**，
-  系统 name 表里没有——典型如 `Noto Sans SC` → 思源黑体（Noto Sans SC）、
-  `Noto Serif SC` → 思源宋体（Noto Serif SC）（这两个 VF 的 name 表只有英文，
-  中文名是人工补充的，本就该与系统不同）。`_manual` 的 key 不进入 `_validated`，
-  校验时豁免（不报 mismatch），全量严格对照确认 0 mismatch、无回退。
+  系统 name 表里没有。两类：
+  - **无中文名的可变字体**：`Noto Sans SC` → 思源黑体（Noto Sans SC）、
+    `Noto Serif SC` → 思源宋体（Noto Serif SC）（name 表只有英文，中文名人工补充）。
+  - **常见中文字体家族的 UI 变体**（系统仅存英文名，读者常遇）：`Microsoft YaHei
+    UI` → 微软雅黑 UI、`Microsoft JhengHei UI` → 微軟正黑體 UI、`Yu Gothic UI` →
+    游ゴシック UI、`MS UI Gothic` → MS UI ゴシック。命名沿用同族已验证名 + 变体
+    后缀（微软雅黑 + UI、微軟正黑體 + UI、游ゴシック + UI、ＭＳ ゴシック → MS UI
+    ゴシック）。`Microsoft PhagsPa`（八思巴文）、`Segoe UI Symbol`（纯符号）、
+    HP/MS Reference 等边缘字体**不加**（无约定俗成中文名或非中文读者所需）。
+  `_manual` 的 key 不进入 `_validated`，校验时豁免（不报 mismatch），全量严格
+  对照确认 0 mismatch、无回退。映射表 **150** 条 / **64** validated /
+  **6** manual。
 - **`--faces` 输出全部 face。** 移除 CJK 过滤——现在打印 `queryLocalFonts()`
   返回的**每个** face（573 条，含西文 Arial/Calibri/Segoe UI 等），与浏览器 API
   逐条对应（此前只显示 194 条 CJK/可变 face）。
