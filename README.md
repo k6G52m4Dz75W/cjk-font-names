@@ -505,3 +505,70 @@ python validate.py cjk-font-names.json --faces
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
 > 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证
+## 拓展方案
+
+### 静态表的定位：混合架构
+
+成熟产品通常把静态表与原生字体访问结合起来：
+
+```
+        ┌────────────────┐
+        │ 静态字体数据库   │   （本仓库：英文家族名 -> 本地化名）
+        └───────┬────────┘
+                │
+React Native JS ┴──────────────► 原生字体扫描器
+                                        │
+                          ┌─────────────┴─────────────┐
+                       Android                     iOS
+                       fonts.xml                   CoreText
+                       font parser                 localized name
+```
+
+典型流程：
+
+1. **原生**返回每个系统字体的 PostScript / family 名。
+2. **静态表**补充本地化显示名。
+3. 未知字体再**回退到解析 name 表**。
+
+所以准确的说法是：
+
+- React Native **JS / WebView** 无法读取字体的本地化名——`queryLocalFonts()` 只返回
+  英文家族名，这正是本静态表覆盖的场景。
+- React Native **原生模块**可以（Android 走 fonts.xml / font 解析，iOS 走
+  CoreText，且 iOS 反而更易获取本地化名）。成熟应用把两者与本表配合使用；本表
+  在桌面 WebView 上也仍然有用。
+
+`validate.py` 通过对照真实安装字体来持续校验这张表，让它保持诚实。
+
+
+### 数据质量与优先级
+
+英文**家族名才是关键**——消费方（[ReadAny](https://github.com/k6G52m4Dz75W/ReadAny)）用它来选中字体；本地化值只是给用户看
+的显示提示，不必是逐字精确的翻译。
+
+每条数据都有来源等级，冲突时取最高级：
+
+1. **已验证**（列于 `_validated`）——在某一台真实机器上经 fonttools 从其 name 表
+   直接读出。最可信，任何争议都以此为准。
+2. **人工改写**（列于 `_manual`）——系统 name 表里**没有**这个本地化名（通常是该
+   字体只有英文名），中文显示名是人为补充的、有意与系统不同。`_validated` 与
+   `_manual` 互斥：同一 key 不会同时出现在两者。消费方可据此区分"系统这么叫它"
+   与"我们给它起的名字"。
+3. **来源收录**——来自公开对照表（张鑫旭、dute.org 等）。较可靠，但可能有笔误
+   （例如思源宋体被误标为 Sans）。
+4. **手写**——无外部来源，尽力而为。
+
+所以 `Microsoft JhengHei` 保持"微軟正黑體"（已验证的繁体读法），即使公开表写的是
+简体"微软正黑"——已验证的优先。
+
+## 参考来源
+
+- [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
+- [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+- [FindSystemFontsFilename — 用纯 ctypes 调 CoreText 枚举 macOS 字体（macOS 分支实现参考）](https://github.com/moi15moi/FindSystemFontsFilename)
+- [carlchina — 提供了 macOS 实测验证数据（苹方/Adobe 中文/日韩字体等 115 条）](https://github.com/carlchina/)
+- [统一字符编码之中国文字——收录进国际统一字符编码的中国各民族各时期文字 — 知乎](https://zhuanlan.zhihu.com/p/667015510)
+
+## 许可
+
+MIT
