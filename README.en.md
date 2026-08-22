@@ -588,6 +588,7 @@ though published tables list the Simplified 微软正黑 — validated wins.
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
 - [FindSystemFontsFilename — pure-ctypes CoreText enumeration of macOS fonts (reference for the macOS branch)](https://github.com/moi15moi/FindSystemFontsFilename)
 - [carlchina — provided the macOS verified data (苹方 / Adobe CJK / ja-ko fonts, 115 entries)](https://github.com/carlchina/)
+- [中文字体名称知多少？Font family names & localized names explained (zhihu)](https://zhuanlan.zhihu.com/p/667015510)
 
 ## License
 
