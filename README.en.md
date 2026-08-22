@@ -184,7 +184,14 @@ python validate.py cjk-font-names.json --faces
 
 ### Font sources
 
-On Windows the enumerator mirrors everything `queryLocalFonts()` reports:
+**Cross-platform (applies to every OS)**:
+
+- **`CJK_FONT_EXTRA_DIRS` env var** (semicolon-separated dirs) — append custom
+  font directories. Third-party font managers or hand-downloaded font packs can
+  live anywhere and still be covered. Works on every platform, e.g.
+  `CJK_FONT_EXTRA_DIRS="dir1;dir2" python validate.py ...`.
+
+**Windows** (mirrors everything `queryLocalFonts()` reports):
 
 1. **HKLM system registry** + `C:\Windows\Fonts`.
 2. **Per-user font dirs** — `%LOCALAPPDATA%\Microsoft\Windows\Fonts` and
@@ -193,15 +200,29 @@ On Windows the enumerator mirrors everything `queryLocalFonts()` reports:
 3. **HKCU per-user registry + app sub-keys** — fonts installed per-user and
    app-bundled fonts (e.g. Cascadia via Windows Terminal, Office fonts). Values
    may be absolute paths or bare file names resolved against the Fonts dir.
-4. **Third-party font managers** — e.g. 方正字加 keeps fonts in `C:\zijia\Font`
-   and `%APPDATA%\founderfont` (the latter under URL-encoded, extension-less
-   names). Overridable via `CJK_FONT_EXTRA_DIRS`.
-5. **方正字加 `activation.json`** — the authoritative manifest of activated
-   fonts (id → font_name → path); its paths are unioned in.
+4. **方正字加 (FounderType font manager)** — fonts stored in `C:\zijia\Font`,
+   `C:\zijia\MyFont` and `%APPDATA%\founderfont` (the latter under URL-encoded,
+   extension-less names), plus its `activation.json` manifest (id → font_name →
+   path), the authoritative list of activated fonts whose paths are guaranteed
+   readable.
 
-macOS/Linux use fontconfig (`fc-list`). Reading the name table is identical
-cross-platform via fonttools — so this doubles as a **generator**: run it on
-Windows, macOS and Linux to collect each platform's localized names.
+**macOS / Linux**:
+
+- **fontconfig (`fc-list`) unifies system-level and per-user dirs** — no
+  registry split like Windows:
+  - System: `/usr/share/fonts/` (Linux) / system dirs (macOS
+    `/System/Library/Fonts`, `/Library/Fonts`)
+  - Per-user: `~/.local/share/fonts/` (Linux; `~/.fonts/` is deprecated) /
+    `~/Library/Fonts` (macOS — where Font Book installs fonts)
+  - fontconfig recursively scans the above by default, and
+    `fc-list --format=%{file}` lists them all in one call — no per-system/per-user
+    enumeration needed.
+- **Note**: macOS has **no `fc-list` by default** (fontconfig is not bundled);
+  run `brew install fontconfig` or use a directory scan instead.
+
+Reading the name table is identical cross-platform via fonttools — so this
+doubles as a **generator**: run it on Windows, macOS and Linux to collect each
+platform's localized names.
 
 
 ## Fonts
@@ -210,16 +231,14 @@ Windows, macOS and Linux to collect each platform's localized names.
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
-| Alibaba Health Font 2.0 CN | 阿里健康体 2.0 中文 |  |
-| Alibaba Health Font 2.0 CN 45 R | 阿里健康体2.0 中文 45 R | ✅ |
-| Alibaba Health Font 2.0 CN 85 B | 阿里健康体2.0 中文 85 B | ✅ |
+| Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
 | Baoli SC | 报隶（简体） |  |
 | Batang | 바탕 |  |
-| Coca-Cola Care Font KaiTi | 可口可乐在乎体 楷体 | ✅ |
+| ChillRoundF | 寒蝉全圆体 | ✅ |
+| Coca-Cola Care Font | 可口可乐在乎体 | ✅ |
 | DengXian | 等线 | ✅ |
-| DengXian Light | 等线 Light | ✅ |
 | FZBangShuXingS-R-GB | 方正榜书行简体 | ✅ |
 | FZBoYaKanSongK | 方正博雅刊宋_GBK | ✅ |
 | FZCangYanHeiS | 方正苍颜黑 简 | ✅ |
@@ -229,18 +248,14 @@ Windows, macOS and Linux to collect each platform's localized names.
 | FZCuQian-M17S | 方正粗倩简体 | ✅ |
 | FZCuYuan-M03 | 方正粗圆简体 |  |
 | FZDaHei-B02S | 方正大黑简体 |  |
-| FZFW Qing Yin TiS E | 方正FW轻吟体 简 E | ✅ |
-| FZFWMaDiSiTiS | 方正FW马蒂斯体 简 |  |
-| FZFWMaDiSiTiS Thin | 方正FW马蒂斯体 简 Thin | ✅ |
+| FZFW Qing Yin TiS | 方正FW轻吟体 简 | ✅ |
+| FZFWMaDiSiTiS | 方正FW马蒂斯体 简 | ✅ |
 | FZFangSong-Z02 | 方正仿宋简体 |  |
-| FZFeiFanTiS | 方正非凡体简体 |  |
-| FZFeiFanTiS Light | 方正非凡体简体 Light | ✅ |
-| FZFeiHongHeiS | 方正飞虹黑 简 |  |
-| FZFeiHongHeiS SemiBold | 方正飞虹黑 简 SemiBold | ✅ |
+| FZFeiFanTiS | 方正非凡体简体 | ✅ |
+| FZFeiHongHeiS | 方正飞虹黑 简 | ✅ |
 | FZHei-B01 | 方正黑体_GBK | ✅ |
 | FZHuPo-M04S | 方正琥珀简体 |  |
-| FZHuaSiKeXianTiS | 方正华思刻线体 简 |  |
-| FZHuaSiKeXianTiS Medium | 方正华思刻线体 简 Medium | ✅ |
+| FZHuaSiKeXianTiS | 方正华思刻线体 简 | ✅ |
 | FZJunTiS | 方正筠体 简 | ✅ |
 | FZKai-Z03 | 方正楷体简体 |  |
 | FZLanTingYuan-R-GBK | 方正兰亭圆_GBK | ✅ |
@@ -249,10 +264,8 @@ Windows, macOS and Linux to collect each platform's localized names.
 | FZLiShu-S01S | 方正隶书简体 |  |
 | FZMeiHei-M07S | 方正美黑简体 |  |
 | FZQingYanSongS | 方正轻妍宋 简 | ✅ |
-| FZQuYuanS | 方正趣圆简体 |  |
-| FZQuYuanS Bold | 方正趣圆简体 Bold | ✅ |
-| FZRouSongS | 方正柔宋 简 |  |
-| FZRouSongS Medium | 方正柔宋 简 Medium | ✅ |
+| FZQuYuanS | 方正趣圆简体 | ✅ |
+| FZRouSongS | 方正柔宋 简 | ✅ |
 | FZRuiZhengHeiS-B-GB | 方正锐正黑简体_粗 | ✅ |
 | FZRunYuYuanSongS | 方正润玉圆宋 简 | ✅ |
 | FZSJ-QINGYAXK | 晴雅行楷 | ✅ |
@@ -279,8 +292,7 @@ Windows, macOS and Linux to collect each platform's localized names.
 | FZZhunYuan-M02 | 方正准圆_GBK | ✅ |
 | FZZhunYuan-M02S | 方正准圆简体 |  |
 | FZZongYi-M05S | 方正综艺简体 |  |
-| FZZuanShiTiJF | 方正钻石体 简繁 |  |
-| FZZuanShiTiJF DemiBold | 方正钻石体 简繁 DemiBold | ✅ |
+| FZZuanShiTiJF | 方正钻石体 简繁 | ✅ |
 | FangSong | 仿宋 | ✅ |
 | FangSong_GB2312 | 仿宋_GB2312 |  |
 | Gulim | 굴림 |  |
@@ -315,15 +327,15 @@ Windows, macOS and Linux to collect each platform's localized names.
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
 | MS PGothic | ＭＳ Ｐゴシック | ✅ |
+| MS UI Gothic | MS UI ゴシック |  |
 | Malgun Gothic | 맑은 고딕 | ✅ |
-| Malgun Gothic Semilight | 맑은 고딕 Semilight | ✅ |
 | Meiryo | メイリオ |  |
 | MiSans | 小米 MiSans |  |
 | MiSans VF | 小米 MiSans VF |  |
 | Microsoft JhengHei | 微軟正黑體 | ✅ |
-| Microsoft JhengHei Light | 微軟正黑體 Light | ✅ |
+| Microsoft JhengHei UI | 微軟正黑體 UI |  |
 | Microsoft YaHei | 微软雅黑 | ✅ |
-| Microsoft YaHei Light | 微软雅黑 Light | ✅ |
+| Microsoft YaHei UI | 微软雅黑 UI |  |
 | MingLiU-ExtB | 細明體-ExtB | ✅ |
 | MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
 | MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
@@ -362,13 +374,10 @@ Windows, macOS and Linux to collect each platform's localized names.
 | Yapi SC | 雅痞-简 |  |
 | YouYuan | 幼圆 | ✅ |
 | Yu Gothic | 游ゴシック | ✅ |
-| Yu Gothic Light | 游ゴシック Light | ✅ |
-| Yu Gothic Medium | 游ゴシック Medium | ✅ |
+| Yu Gothic UI | 游ゴシック UI |  |
 | Yu Mincho | 游明朝 |  |
 | Yuanti SC | 圆体（简体） |  |
 | Yuanti TC | 圆体（繁体） |  |
-| 寒蝉全圆体 | 寒蝉全圆体 | ✅ |
-
 ## Extension
 
 ### Where the map fits: a hybrid architecture

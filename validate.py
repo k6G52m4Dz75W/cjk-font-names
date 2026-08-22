@@ -38,6 +38,31 @@ def _utf8():
             pass
 
 
+def _extra_font_dirs():
+    """Font files from user-configured extra directories. Reads
+    CJK_FONT_EXTRA_DIRS (semicolon-separated paths, any platform) and adds
+    every font-like file (and, for non-Windows, every regular file — the
+    extension-less convention is not Windows-specific)."""
+    import glob as _glob
+    import os
+
+    extra_dirs = list(
+        filter(None, os.environ.get("CJK_FONT_EXTRA_DIRS", "").split(";"))
+    )
+    files = set()
+    for ed in extra_dirs:
+        if not os.path.isdir(ed):
+            continue
+        for ext in ("*.ttf", "*.ttc", "*.otf", "*.woff", "*.woff2"):
+            files.update(_glob.glob(os.path.join(ed, ext)))
+        # Extension-less / URL-encoded file names (e.g. 方正字加 downloads).
+        for fn in os.listdir(ed):
+            fp = os.path.join(ed, fn)
+            if os.path.isfile(fp):
+                files.add(fp)
+    return files
+
+
 def font_files():
     if sys.platform == "win32":
         import os
@@ -123,14 +148,14 @@ def font_files():
 
         # 4) Extra user-configured font directories. Third-party font managers
         #    (e.g. 方正字加 / FounderType) keep fonts in their own folders that
-        #    are NOT registered in the standard Fonts keys. Add more by setting
-        #    the CJK_FONT_EXTRA_DIRS env var (semicolon-separated).
-        extra_dirs = list(
-            filter(None, os.environ.get("CJK_FONT_EXTRA_DIRS", "").split(";"))
-        )
-        extra_dirs.append(r"C:\zijia\Font")  # 方正字加 default font dir
-        extra_dirs.append(r"C:\zijia\MyFont")
-        extra_dirs.append(os.path.expandvars(r"%APPDATA%\founderfont"))  # 字加下载
+        #    are NOT registered in the standard Fonts keys. CJK_FONT_EXTRA_DIRS
+        #    (any platform) plus the Windows-specific 字加 dirs below.
+        files.update(_extra_font_dirs())
+        extra_dirs = [
+            r"C:\zijia\Font",  # 方正字加 default font dir
+            r"C:\zijia\MyFont",
+            os.path.expandvars(r"%APPDATA%\founderfont"),  # 字加下载
+        ]
         for ed in extra_dirs:
             if os.path.isdir(ed):
                 for ext in ("*.ttf", "*.ttc", "*.otf", "*.woff", "*.woff2"):
@@ -164,15 +189,19 @@ def font_files():
         # recorded in activation.json), which would otherwise double-enumerate
         # every such face.
         return sorted({os.path.realpath(f) for f in files if os.path.exists(f)})
-    # macOS/Linux: fontconfig.
+    # macOS/Linux: fontconfig (system + per-user dirs are unified by fontconfig;
+    # no registry split like Windows). Plus CJK_FONT_EXTRA_DIRS.
+    files = set()
     try:
         import subprocess
         out = subprocess.check_output(
             ["fc-list", "--format=%{file}\n"], text=True, errors="replace"
         )
-        return [l for l in out.splitlines() if l.strip()]
+        files.update(l.strip() for l in out.splitlines() if l.strip())
     except (OSError, subprocess.SubprocessError):
-        return []
+        pass
+    files.update(_extra_font_dirs())
+    return sorted(f for f in files if os.path.exists(f))
 
 
 def all_faces(path):

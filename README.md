@@ -162,7 +162,13 @@ python validate.py cjk-font-names.json --faces
 
 ### 字体来源
 
-Windows 上枚举与 `queryLocalFonts()` 报告的范围保持一致：
+**跨平台（所有平台都适用）**：
+
+- **`CJK_FONT_EXTRA_DIRS` 环境变量**（分号分隔的目录列表）— 追加自定义字体目录。
+  第三方字体管理软件、手动下载的字体包等可放在任意位置，用该变量让校验覆盖到。
+  跨平台生效，也可用 `CJK_FONT_EXTRA_DIRS="dir1;dir2" python validate.py ...` 传入。
+
+**Windows**（枚举与 `queryLocalFonts()` 报告的范围保持一致）：
 
 1. **HKLM 系统注册表** + `C:\Windows\Fonts`。
 2. **用户级字体目录** — `%LOCALAPPDATA%\Microsoft\Windows\Fonts`、
@@ -171,15 +177,26 @@ Windows 上枚举与 `queryLocalFonts()` 报告的范围保持一致：
 3. **HKCU 每用户注册表 + 应用子键** — 每用户安装的字体及应用内置字体
    （例如 Windows Terminal 的 Cascadia、Office 字体）。值可能是绝对路径，
    也可能是相对于 Fonts 目录的文件名。
-4. **第三方字体管理软件** — 例如方正"字加"把字体放在 `C:\zijia\Font` 和
-   `%APPDATA%\founderfont`（后者为 URL 编码、无扩展名的文件名）。可用
-   `CJK_FONT_EXTRA_DIRS` 追加其他位置。
-5. **方正"字加" `activation.json`** — 已激活字体的权威清单
-   （id → font_name → 路径），其路径一并并入枚举。
+4. **方正"字加"** — 第三方字体管理软件，字体存放于 `C:\zijia\Font`、
+   `C:\zijia\MyFont` 与 `%APPDATA%\founderfont`（后者为 URL 编码、无扩展名的
+   文件名），以及其 `activation.json` 激活清单（id → font_name → 路径，已激活
+   字体的权威来源，路径必然可读）。
 
-macOS/Linux 用 fontconfig（`fc-list`）。经 fonttools 读取 name 表在跨平台上是
-完全一致的——所以它同时也是一个**生成器**：在 Windows、macOS、Linux 上各跑一次，
-即可汇总各平台的本地化名。
+**macOS / Linux**：
+
+- **fontconfig（`fc-list`）统一管理系统级与用户级目录**，不像 Windows 有注册表
+  分裂：
+  - 系统级：`/usr/share/fonts/`（Linux）/ 系统目录（macOS
+    `/System/Library/Fonts`、`/Library/Fonts`）
+  - 用户级：`~/.local/share/fonts/`（Linux，`~/.fonts/` 已废弃）/
+    `~/Library/Fonts`（macOS，Font Book 安装字体的位置）
+  - fontconfig 默认递归扫描上述目录，`fc-list --format=%{file}` 一次性列出全部，
+    无需按系统/用户分别枚举。
+- **注意**：macOS **默认没有 `fc-list`**（fontconfig 非系统自带），需
+  `brew install fontconfig` 或改用目录扫描。
+
+经 fonttools 读取 name 表在跨平台上是完全一致的——所以它同时也是一个**生成器**：
+在 Windows、macOS、Linux 上各跑一次，即可汇总各平台的本地化名。
 
 
 ## 字体表
