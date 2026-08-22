@@ -7,6 +7,15 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.13 — 2026-08-22
+- **Font table adds a `✎` mark for hand-written names.** `_manual` entries
+  (Noto Sans SC → 思源黑体, Microsoft YaHei UI → 微软雅黑 UI, ...) are neither
+  system-verified (can never be ✅) nor merely unverified — they are deliberate
+  hand-written CJK names. The table's third column now has three states:
+  `✅` = verified from a system name table, `✎` = hand-written name (the system
+  has no such CJK name), blank = cross-platform / not verified here. Row count
+  unchanged (257); the 6 manual entries are now distinguishable from blank.
+
 ### v1.12 — 2026-08-22
 - **macOS verified on a real machine (thanks
   [carlchina](https://github.com/carlchina/)).** Ran `validate.py --add` on
@@ -252,7 +261,7 @@ platform's localized names.
 
 
 ## Fonts
-| English family | Localized name | Validated |
+| English family | Localized name | Mark |
 |---|---|---|
 | .Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | .PingFang HK | .苹方-港 | ✅ |
@@ -423,15 +432,15 @@ platform's localized names.
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
 | MS PGothic | ＭＳ Ｐゴシック | ✅ |
-| MS UI Gothic | MS UI ゴシック |  |
+| MS UI Gothic | MS UI ゴシック | ✎ |
 | Malgun Gothic | 맑은 고딕 | ✅ |
 | Meiryo | メイリオ |  |
 | MiSans | 小米 MiSans |  |
 | MiSans VF | 小米 MiSans VF |  |
 | Microsoft JhengHei | 微軟正黑體 | ✅ |
-| Microsoft JhengHei UI | 微軟正黑體 UI |  |
+| Microsoft JhengHei UI | 微軟正黑體 UI | ✎ |
 | Microsoft YaHei | 微软雅黑 | ✅ |
-| Microsoft YaHei UI | 微软雅黑 UI |  |
+| Microsoft YaHei UI | 微软雅黑 UI | ✎ |
 | MingLiU-ExtB | 細明體-ExtB | ✅ |
 | MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
 | MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
@@ -441,9 +450,9 @@ platform's localized names.
 | Nanum Myeongjo | 나눔명조 | ✅ |
 | Nanum Pen Script | 나눔손글씨 펜 | ✅ |
 | Noto Sans CJK SC | 思源黑体 |  |
-| Noto Sans SC | 思源黑体（Noto Sans SC） |  |
+| Noto Sans SC | 思源黑体（Noto Sans SC） | ✎ |
 | Noto Serif CJK SC | 思源宋体 |  |
-| Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| Noto Serif SC | 思源宋体（Noto Serif SC） | ✎ |
 | PMingLiU-ExtB | 新細明體-ExtB | ✅ |
 | PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PangMenZhengDao-Cu | 庞门正道粗书体 | ✅ |
@@ -497,7 +506,7 @@ platform's localized names.
 | YouSheBiaoTiHei | 优设标题黑 | ✅ |
 | YouYuan | 幼圆 | ✅ |
 | Yu Gothic | 游ゴシック | ✅ |
-| Yu Gothic UI | 游ゴシック UI |  |
+| Yu Gothic UI | 游ゴシック UI | ✎ |
 | Yu Mincho | 游明朝 |  |
 | YuGothic | 游ゴシック体 | ✅ |
 | YuKyokasho | 游教科書体 | ✅ |
@@ -511,6 +520,8 @@ platform's localized names.
 | ZhenyanGB | 锐字真言体免费商用 | ✅ |
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
+
+> Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here|
 ## Extension
 
 ### Where the map fits: a hybrid architecture

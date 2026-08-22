@@ -6,6 +6,13 @@
 
 ## 更新日志
 
+### v1.13 — 2026-08-22
+- **字体表新增 `✎` 标记区分人工命名。** `_manual` 条目（如 Noto Sans SC → 思源黑体、
+  Microsoft YaHei UI → 微软雅黑 UI）既非系统验证（不可能 ✅）也不同于完全未验证
+  ——它们是有意的人工中文名。字体表第三列现在用三种状态：`✅` = 系统 name 表
+  验证、`✎` = 人工命名（系统无此中文名）、空 = 跨平台/本机未验证。表格行数不变
+  （257），但 6 条 manual 从"空白"变为可辨识的 `✎`。
+
 ### v1.12 — 2026-08-22
 - **macOS 实测验证完成（感谢 [carlchina](https://github.com/carlchina/)）。**
   在真实 Mac 上跑 `validate.py --add`，CoreText ctypes 枚举正常工作，新增
@@ -221,7 +228,7 @@ python validate.py cjk-font-names.json --faces
 
 
 ## 字体表
-| 英文名 | 本地化名 | 已验证 |
+| 英文名 | 本地化名 | 标记 |
 |---|---|---|
 | .Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | .PingFang HK | .苹方-港 | ✅ |
@@ -392,15 +399,15 @@ python validate.py cjk-font-names.json --faces
 | MS Gothic | ＭＳ ゴシック | ✅ |
 | MS Mincho | MS 明朝 |  |
 | MS PGothic | ＭＳ Ｐゴシック | ✅ |
-| MS UI Gothic | MS UI ゴシック |  |
+| MS UI Gothic | MS UI ゴシック | ✎ |
 | Malgun Gothic | 맑은 고딕 | ✅ |
 | Meiryo | メイリオ |  |
 | MiSans | 小米 MiSans |  |
 | MiSans VF | 小米 MiSans VF |  |
 | Microsoft JhengHei | 微軟正黑體 | ✅ |
-| Microsoft JhengHei UI | 微軟正黑體 UI |  |
+| Microsoft JhengHei UI | 微軟正黑體 UI | ✎ |
 | Microsoft YaHei | 微软雅黑 | ✅ |
-| Microsoft YaHei UI | 微软雅黑 UI |  |
+| Microsoft YaHei UI | 微软雅黑 UI | ✎ |
 | MingLiU-ExtB | 細明體-ExtB | ✅ |
 | MingLiU_HKSCS-ExtB | 細明體_HKSCS-ExtB | ✅ |
 | MingLiU_MSCS-ExtB | 細明體_MSCS-ExtB | ✅ |
@@ -410,9 +417,9 @@ python validate.py cjk-font-names.json --faces
 | Nanum Myeongjo | 나눔명조 | ✅ |
 | Nanum Pen Script | 나눔손글씨 펜 | ✅ |
 | Noto Sans CJK SC | 思源黑体 |  |
-| Noto Sans SC | 思源黑体（Noto Sans SC） |  |
+| Noto Sans SC | 思源黑体（Noto Sans SC） | ✎ |
 | Noto Serif CJK SC | 思源宋体 |  |
-| Noto Serif SC | 思源宋体（Noto Serif SC） |  |
+| Noto Serif SC | 思源宋体（Noto Serif SC） | ✎ |
 | PMingLiU-ExtB | 新細明體-ExtB | ✅ |
 | PangMenZhengDao | 庞门正道标题体 | ✅ |
 | PangMenZhengDao-Cu | 庞门正道粗书体 | ✅ |
@@ -466,7 +473,7 @@ python validate.py cjk-font-names.json --faces
 | YouSheBiaoTiHei | 优设标题黑 | ✅ |
 | YouYuan | 幼圆 | ✅ |
 | Yu Gothic | 游ゴシック | ✅ |
-| Yu Gothic UI | 游ゴシック UI |  |
+| Yu Gothic UI | 游ゴシック UI | ✎ |
 | Yu Mincho | 游明朝 |  |
 | YuGothic | 游ゴシック体 | ✅ |
 | YuKyokasho | 游教科書体 | ✅ |
@@ -480,6 +487,8 @@ python validate.py cjk-font-names.json --faces
 | ZhenyanGB | 锐字真言体免费商用 | ✅ |
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
+
+> 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证| ✅ |
 ## 拓展方案
 
 ### 静态表的定位：混合架构
