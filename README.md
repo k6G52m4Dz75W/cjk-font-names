@@ -9,11 +9,13 @@
 ### v1.11 — 2026-08-20
 - **`CJK_FONT_EXTRA_DIRS` 跨平台生效。** 提取公共 `_extra_font_dirs()`，从仅
   Windows 扩展到所有平台；README 增加独立跨平台说明。
-- **macOS 改用原生 CoreText 枚举。** `_macos_coretext_fonts()` 通过
-  PyObjC 调用 `CTFontCollectionCreateFromAvailableFonts` →
+- **macOS 改用原生 CoreText 枚举（纯 ctypes）。** `_macos_coretext_fonts()`
+  用 Python 标准库 `ctypes` 调用 `CTFontCollectionCreateFromAvailableFonts` →
   `CreateMatchingFontDescriptors`（Chromium 实现 `queryLocalFonts()` 的同款
-  调用），比 fc-list 更贴合——覆盖 AssetsV2 按需下载与动态注册的字体（目录扫描
-  会漏）。PyObjC 缺失时依次回退 fc-list、标准字体目录。
+  调用），**零额外依赖**（无需 PyObjC/fontconfig）——覆盖 AssetsV2 按需下载与
+  动态注册的字体（目录扫描会漏）。ctypes 绑定借鉴
+  [FindSystemFontsFilename](https://github.com/moi15moi/FindSystemFontsFilename)
+  （MIT）。CoreText 异常时依次回退 fc-list、标准字体目录。
 - **字体来源文档重写。** Windows 的字加条目归并为一条；macOS/Linux 说明区分
   CoreText（原生）与 fontconfig（Linux 统一系统/用户目录）。
 
@@ -196,12 +198,11 @@ python validate.py cjk-font-names.json --faces
 **macOS / Linux**：
 
 - **macOS 用原生 CoreText 枚举**（Font Book 的底层，也是 Chromium 实现
-  `queryLocalFonts()` 的方式）：Python 通过
-  `pip install pyobjc-framework-CoreText` 调用
-  `CTFontCollectionCreateFromAvailableFonts` → `CreateMatchingFontDescriptors`，
-  逐 descriptor 取 `kCTFontURLAttribute` 得到已注册字体文件路径（含 AssetsV2
-  按需下载、动态注册的字体，目录扫描会漏）。Font Book 安装字体到
-  `~/Library/Fonts` / `/Library/Fonts`。
+  `queryLocalFonts()` 的方式）：**纯 ctypes 调用**（Python 标准库，无需任何
+  额外安装），`CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors`，逐 descriptor 取 `kCTFontURLAttribute` 得到
+  已注册字体文件路径（含 AssetsV2 按需下载、动态注册的字体，目录扫描会漏）。
+  Font Book 安装字体到 `~/Library/Fonts` / `/Library/Fonts`。
 - **Linux 用 fontconfig**：`fc-list` 统一管理系统级 `/usr/share/fonts/` 与用户级
   `~/.local/share/fonts/`（无 Windows 注册表分裂），默认递归扫描，一次性列全。
 
@@ -424,6 +425,7 @@ React Native JS ┴──────────────► 原生字体扫
 
 - [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+- [FindSystemFontsFilename — 用纯 ctypes 调 CoreText 枚举 macOS 字体（macOS 分支实现参考）](https://github.com/moi15moi/FindSystemFontsFilename)
 
 ## 许可
 

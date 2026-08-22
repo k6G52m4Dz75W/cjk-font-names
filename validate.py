@@ -39,31 +39,112 @@ def _utf8():
 
 
 def _macos_coretext_fonts():
-    """Registered font file paths via native CoreText (macOS only).
+    """Registered font file paths via native CoreText (macOS only), pure
+    ctypes — no PyObjC dependency.
 
     Mirrors Chromium's queryLocalFonts() on macOS:
     CTFontCollectionCreateFromAvailableFonts -> CreateMatchingFontDescriptors ->
-    read kCTFontURLAttribute per descriptor. Requires
-    `pip install pyobjc-framework-CoreText`; returns a set of file paths
-    (a .ttc collection yields one path, expanded into faces later by
-    fontTools)."""
-    import CoreText
+    read kCTFontURLAttribute per descriptor. A .ttc collection yields one path,
+    expanded into faces later by fontTools. Adapted from
+    FindSystemFontsFilename (moi15moi), MIT-licensed.
+    """
+    import ctypes
+    from ctypes import util as ctypes_util
 
-    col = CoreText.CTFontCollectionCreateFromAvailableFonts(
-        {CoreText.kCTFontCollectionRemoveDuplicatesOption: True}
+    def _load_framework(name):
+        lib = ctypes_util.find_library(name)
+        if lib is None:
+            # macOS 11+ util.find_library can return None.
+            lib = f"/System/Library/Frameworks/{name}.framework/{name}"
+        return ctypes.CDLL(lib)
+
+    core_foundation = _load_framework("CoreFoundation")
+    core_text = _load_framework("CoreText")
+
+    # --- CoreFoundation: CFRelease, CFArray, CFString ---
+    CFRelease = core_foundation.CFRelease
+    CFRelease.restype = None
+    CFRelease.argtypes = [ctypes.c_void_p]
+    CFArrayGetCount = core_foundation.CFArrayGetCount
+    CFArrayGetCount.restype = ctypes.c_long
+    CFArrayGetCount.argtypes = [ctypes.c_void_p]
+    CFArrayGetValueAtIndex = core_foundation.CFArrayGetValueAtIndex
+    CFArrayGetValueAtIndex.restype = ctypes.c_void_p
+    CFArrayGetValueAtIndex.argtypes = [ctypes.c_void_p, ctypes.c_long]
+    CFStringGetLength = core_foundation.CFStringGetLength
+    CFStringGetLength.restype = ctypes.c_long
+    CFStringGetLength.argtypes = [ctypes.c_void_p]
+    CFStringGetMaximumSizeForEncoding = (
+        core_foundation.CFStringGetMaximumSizeForEncoding
     )
-    descriptors = CoreText.CTFontCollectionCreateMatchingFontDescriptors(col) or []
-    paths = set()
-    for fd in descriptors:
-        url = CoreText.CTFontDescriptorCopyAttribute(
-            fd, CoreText.kCTFontURLAttribute
-        )
-        if url is None:
-            continue
-        path = getattr(url, "path", None) or str(url)
-        if path:
-            paths.add(path)
-    return paths
+    CFStringGetMaximumSizeForEncoding.restype = ctypes.c_long
+    CFStringGetMaximumSizeForEncoding.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+    CFStringGetCString = core_foundation.CFStringGetCString
+    CFStringGetCString.restype = ctypes.c_bool
+    CFStringGetCString.argtypes = [
+        ctypes.c_void_p, ctypes.c_char_p, ctypes.c_long, ctypes.c_ulong,
+    ]
+    CFURLCopyFileSystemPath = core_foundation.CFURLCopyFileSystemPath
+    CFURLCopyFileSystemPath.restype = ctypes.c_void_p
+    CFURLCopyFileSystemPath.argtypes = [ctypes.c_void_p, ctypes.c_long]
+
+    # --- CoreText: collection / descriptors / attribute keys ---
+    CTFontCollectionCreateFromAvailableFonts = (
+        core_text.CTFontCollectionCreateFromAvailableFonts
+    )
+    CTFontCollectionCreateFromAvailableFonts.restype = ctypes.c_void_p
+    CTFontCollectionCreateFromAvailableFonts.argtypes = [ctypes.c_void_p]
+    CTFontCollectionCreateMatchingFontDescriptors = (
+        core_text.CTFontCollectionCreateMatchingFontDescriptors
+    )
+    CTFontCollectionCreateMatchingFontDescriptors.restype = ctypes.c_void_p
+    CTFontCollectionCreateMatchingFontDescriptors.argtypes = [ctypes.c_void_p]
+    CTFontDescriptorCopyAttribute = core_text.CTFontDescriptorCopyAttribute
+    CTFontDescriptorCopyAttribute.restype = ctypes.c_void_p
+    CTFontDescriptorCopyAttribute.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+
+    kCTFontURLAttribute = ctypes.c_void_p.in_dll(core_text, "kCTFontURLAttribute")
+
+    # kCFStringEncodingUTF8
+    UTF8_ENCODING = 0x08000100
+    kCFURLPOSIXPathStyle = 0
+
+    def _cfstring_to_str(cfstring):
+        length = CFStringGetLength(cfstring)
+        size = CFStringGetMaximumSizeForEncoding(length, UTF8_ENCODING)
+        buf = ctypes.create_string_buffer(size + 1)
+        ok = CFStringGetCString(cfstring, buf, len(buf), UTF8_ENCODING)
+        return buf.value.decode("utf-8", errors="replace") if ok else ""
+
+    font_collection = CTFontCollectionCreateFromAvailableFonts(None)
+    if not font_collection:
+        return set()
+    try:
+        font_array = CTFontCollectionCreateMatchingFontDescriptors(font_collection)
+        if not font_array:
+            return set()
+        count = CFArrayGetCount(font_array)
+        paths = set()
+        for i in range(count):
+            descriptor = CFArrayGetValueAtIndex(font_array, i)
+            url = CTFontDescriptorCopyAttribute(descriptor, kCTFontURLAttribute)
+            if not url:
+                continue
+            try:
+                path_str = CFURLCopyFileSystemPath(url, kCFURLPOSIXPathStyle)
+                if not path_str:
+                    continue
+                try:
+                    path = _cfstring_to_str(path_str)
+                    if path:
+                        paths.add(path)
+                finally:
+                    CFRelease(path_str)
+            finally:
+                CFRelease(url)
+        return paths
+    finally:
+        CFRelease(font_collection)
 
 
 def _extra_font_dirs():

@@ -11,12 +11,14 @@ A mapping from English font **family names** to localized
 - **`CJK_FONT_EXTRA_DIRS` now cross-platform.** Extracted `_extra_font_dirs()`
   and applied it on every platform (was Windows-only); dedicated cross-platform
   section in the README.
-- **macOS now enumerates via native CoreText.** `_macos_coretext_fonts()` calls
-  `CTFontCollectionCreateFromAvailableFonts` →
-  `CreateMatchingFontDescriptors` through PyObjC (the same calls Chromium uses
-  for `queryLocalFonts()`), closer to the browser than fc-list — covers
-  AssetsV2 on-demand and dynamically registered fonts (a dir scan misses those).
-  Falls back to fc-list, then the standard font dirs, when PyObjC is absent.
+- **macOS now enumerates via native CoreText (pure ctypes).**
+  `_macos_coretext_fonts()` calls `CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors` (the same calls Chromium uses for
+  `queryLocalFonts()`) through the stdlib `ctypes` — **zero extra dependencies**
+  (no PyObjC / fontconfig) — covering AssetsV2 on-demand and dynamically
+  registered fonts (a dir scan misses those). ctypes bindings adapted from
+  [FindSystemFontsFilename](https://github.com/moi15moi/FindSystemFontsFilename)
+  (MIT). Falls back to fc-list, then the standard font dirs, on CoreText error.
 - **Rewrote the font-sources doc.** Merged the Windows 字加 items into one;
   distinguishes macOS CoreText (native) from Linux fontconfig (unified system /
   per-user dirs).
@@ -223,13 +225,12 @@ python validate.py cjk-font-names.json --faces
 **macOS / Linux**:
 
 - **macOS uses native CoreText** (the engine behind Font Book, and how Chromium
-  implements `queryLocalFonts()`): Python calls
-  `CTFontCollectionCreateFromAvailableFonts` →
-  `CreateMatchingFontDescriptors` via
-  `pip install pyobjc-framework-CoreText`, reading `kCTFontURLAttribute` per
-  descriptor to get registered font file paths (covers AssetsV2 on-demand and
-  dynamically registered fonts that a directory scan would miss). Font Book
-  installs fonts into `~/Library/Fonts` / `/Library/Fonts`.
+  implements `queryLocalFonts()`): **pure ctypes** (Python stdlib, no extra
+  install) — `CTFontCollectionCreateFromAvailableFonts` →
+  `CreateMatchingFontDescriptors`, reading `kCTFontURLAttribute` per descriptor
+  to get registered font file paths (covers AssetsV2 on-demand and dynamically
+  registered fonts that a directory scan would miss). Font Book installs fonts
+  into `~/Library/Fonts` / `/Library/Fonts`.
 - **Linux uses fontconfig**: `fc-list` unifies system `/usr/share/fonts/` and
   per-user `~/.local/share/fonts/` (no Windows-style registry split), scanned
   recursively by default, listed in one call.
@@ -456,6 +457,7 @@ though published tables list the Simplified 微软正黑 — validated wins.
 
 - [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
+- [FindSystemFontsFilename — pure-ctypes CoreText enumeration of macOS fonts (reference for the macOS branch)](https://github.com/moi15moi/FindSystemFontsFilename)
 
 ## License
 
