@@ -19,6 +19,7 @@ Usage:
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -153,7 +154,6 @@ def _extra_font_dirs():
     every font-like file (and, for non-Windows, every regular file — the
     extension-less convention is not Windows-specific)."""
     import glob as _glob
-    import os
 
     extra_dirs = list(
         filter(None, os.environ.get("CJK_FONT_EXTRA_DIRS", "").split(";"))
@@ -174,7 +174,6 @@ def _extra_font_dirs():
 
 def font_files():
     if sys.platform == "win32":
-        import os
         import winreg
         import glob as _glob
 
