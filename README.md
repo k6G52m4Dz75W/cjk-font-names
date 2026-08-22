@@ -6,6 +6,16 @@
 
 ## 更新日志
 
+### v1.15 — 2026-08-22
+- **`Apple SD Gothic Neo` 标为 manual。** 调研确认：不带 I 的 `Apple SD Gothic
+  Neo` 是用户可见的**公开族名**（CSS/NSFont/Font Book 使用，VS Code、gnuboard、
+  Qt 等生产代码均引用），但 CoreText/fonttools 原始枚举返回的是隐藏注册名
+  `.Apple SD Gothic NeoI`，故它无法被系统验证——这正是"一个字体可有多个正确的
+  名字"的体现（类比 Windows 的 SimSun/NSimSun/宋体、MingLiU-ExtB 等 font
+  linking 现象）。保留为 `_manual`（值取官方韩文名 `Apple SD 산돌고딕 Neo`），
+  保证按公开名查询也能命中。映射表 **253** 条 / **177** validated /
+  **7** manual。
+
 ### v1.14 — 2026-08-22
 - **点前缀字体归一化（Apple 系统私有别名）。** macOS 的 `.PingFang SC`、
   `.SF NS` 等点前缀家族名是 Apple 的隐藏/系统 UI 字体（`system-ui` 等 CSS
@@ -253,7 +263,7 @@ python validate.py cjk-font-names.json --faces
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
 | Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
-| Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Apple SD Gothic Neo | Apple SD 산돌고딕 Neo | ✎ |
 | Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | BM Dohyeon | 배달의민족 도현 | ✅ |
 | BM Hanna 11yrs Old | 배달의민족 한나는 열한살 | ✅ |
@@ -494,60 +504,4 @@ python validate.py cjk-font-names.json --faces
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
-> 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证扫描器
-                                        │
-                          ┌─────────────┴─────────────┐
-                       Android                     iOS
-                       fonts.xml                   CoreText
-                       font parser                 localized name
-```
-
-典型流程：
-
-1. **原生**返回每个系统字体的 PostScript / family 名。
-2. **静态表**补充本地化显示名。
-3. 未知字体再**回退到解析 name 表**。
-
-所以准确的说法是：
-
-- React Native **JS / WebView** 无法读取字体的本地化名——`queryLocalFonts()` 只返回
-  英文家族名，这正是本静态表覆盖的场景。
-- React Native **原生模块**可以（Android 走 fonts.xml / font 解析，iOS 走
-  CoreText，且 iOS 反而更易获取本地化名）。成熟应用把两者与本表配合使用；本表
-  在桌面 WebView 上也仍然有用。
-
-`validate.py` 通过对照真实安装字体来持续校验这张表，让它保持诚实。
-
-
-### 数据质量与优先级
-
-英文**家族名才是关键**——消费方（[ReadAny](https://github.com/k6G52m4Dz75W/ReadAny)）用它来选中字体；本地化值只是给用户看
-的显示提示，不必是逐字精确的翻译。
-
-每条数据都有来源等级，冲突时取最高级：
-
-1. **已验证**（列于 `_validated`）——在某一台真实机器上经 fonttools 从其 name 表
-   直接读出。最可信，任何争议都以此为准。
-2. **人工改写**（列于 `_manual`）——系统 name 表里**没有**这个本地化名（通常是该
-   字体只有英文名），中文显示名是人为补充的、有意与系统不同。`_validated` 与
-   `_manual` 互斥：同一 key 不会同时出现在两者。消费方可据此区分"系统这么叫它"
-   与"我们给它起的名字"。
-3. **来源收录**——来自公开对照表（张鑫旭、dute.org 等）。较可靠，但可能有笔误
-   （例如思源宋体被误标为 Sans）。
-4. **手写**——无外部来源，尽力而为。
-
-所以 `Microsoft JhengHei` 保持"微軟正黑體"（已验证的繁体读法），即使公开表写的是
-简体"微软正黑"——已验证的优先。
-
-
-## 参考来源
-
-- [CSS font-family 中文字体对应的英文名称整理表 — 张鑫旭](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
-- [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
-- [FindSystemFontsFilename — 用纯 ctypes 调 CoreText 枚举 macOS 字体（macOS 分支实现参考）](https://github.com/moi15moi/FindSystemFontsFilename)
-- [carlchina — 提供了 macOS 实测验证数据（苹方/Adobe 中文/日韩字体等 115 条）](https://github.com/carlchina/)
-- [统一字符编码之中国文字——收录进国际统一字符编码的中国各民族各时期文字 — 知乎](https://zhuanlan.zhihu.com/p/667015510)
-
-## 许可
-
-MIT
+> 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证

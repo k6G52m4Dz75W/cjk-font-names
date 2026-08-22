@@ -12,7 +12,7 @@
   "Alibaba Health Font 2.0": "阿里健康体 2.0",
   "Alibaba Health Font 2.0 CN": "阿里健康体2.0 中文",
   "Alibaba PuHuiTi 3.0": "阿里巴巴普惠体 3.0",
-  "Apple SD Gothic Neo": "Apple SD 고딕 Neo",
+  "Apple SD Gothic Neo": "Apple SD 산돌고딕 Neo",
   "Apple SD Gothic NeoI": "Apple SD 산돌고딕 Neo",
   "BM Dohyeon": "배달의민족 도현",
   "BM Hanna 11yrs Old": "배달의민족 한나는 열한살",
@@ -432,6 +432,7 @@
     "迷你简胖娃"
   ],
   "_manual": [
+    "Apple SD Gothic Neo",
     "MS UI Gothic",
     "Microsoft JhengHei UI",
     "Microsoft YaHei UI",

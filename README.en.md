@@ -7,6 +7,17 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.15 — 2026-08-22
+- **`Apple SD Gothic Neo` marked manual.** Research: the non-`I` `Apple SD
+  Gothic Neo` is the user-visible **public family name** (used by CSS/NSFont/Font
+  Book; referenced in production code like VS Code, gnuboard, Qt), but raw
+  CoreText/fonttools enumeration returns the hidden-registered
+  `.Apple SD Gothic NeoI`, so it can never be system-validated — another
+  instance of "one font, many valid names" (like Windows' SimSun/NSimSun/宋体,
+  MingLiU-ExtB font-linking cases). Kept as `_manual` (value: the official
+  Korean name `Apple SD 산돌고딕 Neo`) so lookups by the public name still hit.
+  Map now **253** entries / **177** validated / **7** manual.
+
 ### v1.14 — 2026-08-22
 - **Dot-prefixed font normalization (Apple system-private aliases).** macOS
   dot-prefixed family names (`.PingFang SC`, `.SF NS`, ...) are Apple's hidden
@@ -288,7 +299,7 @@ platform's localized names.
 | Alibaba Health Font 2.0 | 阿里健康体 2.0 |  |
 | Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
-| Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Apple SD Gothic Neo | Apple SD 산돌고딕 Neo | ✎ |
 | Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | BM Dohyeon | 배달의민족 도현 | ✅ |
 | BM Hanna 11yrs Old | 배달의민족 한나는 열한살 | ✅ |
@@ -529,63 +540,4 @@ platform's localized names.
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
-> Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here──────────────► Native Font Scanner
-                                        │
-                          ┌─────────────┴─────────────┐
-                        Android                    iOS
-                        fonts.xml                  CoreText
-                        font parser                localized name
-```
-
-The typical flow:
-1. **Native** returns each system font's PostScript / family name.
-2. The **static table** supplies the localized display name.
-3. Unknown fonts **fall back** to parsing the name table.
-
-So the split is precise:
-
-- React Native **JS / WebView** cannot read a font's localized name — `queryLocalFonts()`
-  returns only the English family name, which is exactly what this static map
-  covers.
-- React Native **Native Modules** *can* (Android via fonts.xml / font parsing,
-  iOS via CoreText — iOS is actually the easier of the two). A mature app uses
-  those and this map together; the map also stays useful on desktop WebViews.
-
-`validate.py` keeps the map honest by regenerating/checking it against real
-installed fonts.
-
-
-### Data quality & priority
-
-The English **family name is the source of truth** — the consuming app ([ReadAny](https://github.com/k6G52m4Dz75W/ReadAny))
-uses it to select the font; the localized value is only a display hint for the
-user, so it need not be a perfect literal translation.
-
-Each entry carries a provenance rank, and conflicts resolve to the highest:
-
-1. **validated** (listed in `_validated`) — read directly from a real system's
-   name table via fonttools on some machine. Most trustworthy; wins any dispute.
-2. **manual** (listed in `_manual`) — the system's name table has no such
-   localized name (the font typically ships English only); the CJK display name
-   is a hand-written choice that intentionally differs from the system.
-   `_validated` and `_manual` are mutually exclusive for a given key. Consumers
-   can tell "the system calls it this" from "we gave it this name".
-3. **source-sourced** — from published tables (zhangxinxu, dute.org, ...).
-   Reliable but can contain typos (e.g. 思源宋体 mislabeled as Sans).
-4. **hand-written** — no external source, best-effort.
-
-So `Microsoft JhengHei` stays 微軟正黑體 (the validated Traditional reading) even
-though published tables list the Simplified 微软正黑 — validated wins.
-
-
-## Sources
-
-- [CSS font-family 中文字体对应的英文名称整理表 — zhangxinxu](https://www.zhangxinxu.com/study/201703/font-family-chinese-english.html)
-- [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
-- [FindSystemFontsFilename — pure-ctypes CoreText enumeration of macOS fonts (reference for the macOS branch)](https://github.com/moi15moi/FindSystemFontsFilename)
-- [carlchina — provided the macOS verified data (苹方 / Adobe CJK / ja-ko fonts, 115 entries)](https://github.com/carlchina/)
-- [统一字符编码之中国文字 — scripts of China recorded in the international Unicode standard (zhihu)](https://zhuanlan.zhihu.com/p/667015510)
-
-## License
-
-MIT
+> Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here
