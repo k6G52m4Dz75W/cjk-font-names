@@ -552,7 +552,7 @@ React Native JS ┴──────────────► 原生字体扫
 - [中文字体中英名称对照表 — dute.org](https://www.dute.org/chinese-font-family)
 - [FindSystemFontsFilename — 用纯 ctypes 调 CoreText 枚举 macOS 字体（macOS 分支实现参考）](https://github.com/moi15moi/FindSystemFontsFilename)
 - [carlchina — 提供了 macOS 实测验证数据（苹方/Adobe 中文/日韩字体等 115 条）](https://github.com/carlchina/)
-- [中文字体名称知多少？——字体家族名与本地化名的深入解析 — 知乎](https://zhuanlan.zhihu.com/p/667015510)
+- [统一字符编码之中国文字——收录进国际统一字符编码的中国各民族各时期文字 — 知乎](https://zhuanlan.zhihu.com/p/667015510)
 
 ## 许可
 
