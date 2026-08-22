@@ -7,6 +7,18 @@ A mapping from English font **family names** to localized
 
 ## Changelog
 
+### v1.14 — 2026-08-22
+- **Dot-prefixed font normalization (Apple system-private aliases).** macOS
+  dot-prefixed family names (`.PingFang SC`, `.SF NS`, ...) are Apple's hidden
+  system-UI fonts (behind CSS `system-ui` etc.), not selectable by name and
+  invisible to users. Stripped the dot using the **validated dotted entries as
+  authoritative**: `.PingFang SC` → `PingFang SC` (苹方-简) etc., correcting old
+  inconsistent values (`PingFang SC` was '苹方', `PingFang TC` was
+  '苹方（繁体）' — both now the system values); the `.PingFang UI/Watch` series
+  become standalone keys after stripping (UI variants, like 微软雅黑 UI, to be
+  handled later); `Apple SD Gothic NeoI` kept pending research. Map now **253**
+  entries / **177** validated / **6** manual, no dot-prefixed keys.
+
 ### v1.13 — 2026-08-22
 - **Font table adds a `✎` mark for hand-written names.** `_manual` entries
   (Noto Sans SC → 思源黑体, Microsoft YaHei UI → 微软雅黑 UI, ...) are neither
@@ -263,25 +275,6 @@ platform's localized names.
 ## Fonts
 | English family | Localized name | Mark |
 |---|---|---|
-| .Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
-| .PingFang HK | .苹方-港 | ✅ |
-| .PingFang MO | .苹方-澳 | ✅ |
-| .PingFang SC | .苹方-简 | ✅ |
-| .PingFang TC | .苹方-繁 | ✅ |
-| .PingFang UI HK | .苹方 UI-港 | ✅ |
-| .PingFang UI JA | .苹方 UI-日 | ✅ |
-| .PingFang UI MO | .苹方 UI-澳 | ✅ |
-| .PingFang UI SC | .苹方 UI-简 | ✅ |
-| .PingFang UI TC | .苹方 UI-繁 | ✅ |
-| .PingFang UI Watch HK | .苹方 UI Watch-港 | ✅ |
-| .PingFang UI Watch JA | .苹方 UI Watch-日 | ✅ |
-| .PingFang UI Watch MO | .苹方 UI Watch-澳 | ✅ |
-| .PingFang UI Watch SC | .苹方 UI Watch-简 | ✅ |
-| .PingFang UI Watch TC | .苹方 UI Watch-繁 | ✅ |
-| .PingFang Watch HK | .苹方 Watch-港 | ✅ |
-| .PingFang Watch MO | .苹方 Watch-澳 | ✅ |
-| .PingFang Watch SC | .苹方 Watch-简 | ✅ |
-| .PingFang Watch TC | .苹方 Watch-繁 | ✅ |
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
 | Adobe Fan Heiti Std | Adobe 繁黑體 Std | ✅ |
@@ -296,6 +289,7 @@ platform's localized names.
 | Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | BM Dohyeon | 배달의민족 도현 | ✅ |
 | BM Hanna 11yrs Old | 배달의민족 한나는 열한살 | ✅ |
 | BM Hanna Air | 배달의민족 한나체 Air | ✅ |
@@ -459,8 +453,22 @@ platform's localized names.
 | Pangmenzhengdaoqingsongti | 庞门正道轻松体 | ✅ |
 | PingFang HK | 苹方-港 | ✅ |
 | PingFang MO | 苹方-澳 | ✅ |
-| PingFang SC | 苹方 |  |
-| PingFang TC | 苹方（繁体） |  |
+| PingFang SC | 苹方-简 | ✅ |
+| PingFang TC | 苹方-繁 | ✅ |
+| PingFang UI HK | 苹方 UI-港 | ✅ |
+| PingFang UI JA | 苹方 UI-日 | ✅ |
+| PingFang UI MO | 苹方 UI-澳 | ✅ |
+| PingFang UI SC | 苹方 UI-简 | ✅ |
+| PingFang UI TC | 苹方 UI-繁 | ✅ |
+| PingFang UI Watch HK | 苹方 UI Watch-港 | ✅ |
+| PingFang UI Watch JA | 苹方 UI Watch-日 | ✅ |
+| PingFang UI Watch MO | 苹方 UI Watch-澳 | ✅ |
+| PingFang UI Watch SC | 苹方 UI Watch-简 | ✅ |
+| PingFang UI Watch TC | 苹方 UI Watch-繁 | ✅ |
+| PingFang Watch HK | 苹方 Watch-港 | ✅ |
+| PingFang Watch MO | 苹方 Watch-澳 | ✅ |
+| PingFang Watch SC | 苹方 Watch-简 | ✅ |
+| PingFang Watch TC | 苹方 Watch-繁 | ✅ |
 | RTWS DingDing Demo | 造字工房丁丁体演示版 | ✅ |
 | RTWS ShangGothic G0v1 | 造字工房尚黑 G0v1 | ✅ |
 | RTWS YueGothic Trial | 造字工房悦黑体验版 | ✅ |
@@ -521,19 +529,7 @@ platform's localized names.
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
-> Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here|
-## Extension
-
-### Where the map fits: a hybrid architecture
-
-Production readers combine a static table with native font access:
-
-```
-        ┌────────────────┐
-        │ static font DB │   (this repo: English family -> localized name)
-        └───────┬────────┘
-                │
-React Native JS ┴──────────────► Native Font Scanner
+> Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here──────────────► Native Font Scanner
                                         │
                           ┌─────────────┴─────────────┐
                         Android                    iOS

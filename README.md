@@ -6,6 +6,16 @@
 
 ## 更新日志
 
+### v1.14 — 2026-08-22
+- **点前缀字体归一化（Apple 系统私有别名）。** macOS 的 `.PingFang SC`、
+  `.SF NS` 等点前缀家族名是 Apple 的隐藏/系统 UI 字体（`system-ui` 等 CSS
+  关键字背后的实现），程序不能按名选用、用户不可见。**以验证过的带点版本为
+  准**剥离前缀：`.PingFang SC` → `PingFang SC`（苹方-简）等，覆盖纠正了旧的
+  不一致值（`PingFang SC` 原为 '苹方'，`PingFang TC` 原为 '苹方（繁体）'，均
+  改为系统实际值）；`.PingFang UI/Watch` 系列剥离后成为独立键保留（类似微软
+  雅黑 UI 的变体，待后续处理）；`Apple SD Gothic NeoI` 保留待调研。映射表
+  **253** 条 / **177** validated / **6** manual，无点前缀键。
+
 ### v1.13 — 2026-08-22
 - **字体表新增 `✎` 标记区分人工命名。** `_manual` 条目（如 Noto Sans SC → 思源黑体、
   Microsoft YaHei UI → 微软雅黑 UI）既非系统验证（不可能 ✅）也不同于完全未验证
@@ -230,25 +240,6 @@ python validate.py cjk-font-names.json --faces
 ## 字体表
 | 英文名 | 本地化名 | 标记 |
 |---|---|---|
-| .Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
-| .PingFang HK | .苹方-港 | ✅ |
-| .PingFang MO | .苹方-澳 | ✅ |
-| .PingFang SC | .苹方-简 | ✅ |
-| .PingFang TC | .苹方-繁 | ✅ |
-| .PingFang UI HK | .苹方 UI-港 | ✅ |
-| .PingFang UI JA | .苹方 UI-日 | ✅ |
-| .PingFang UI MO | .苹方 UI-澳 | ✅ |
-| .PingFang UI SC | .苹方 UI-简 | ✅ |
-| .PingFang UI TC | .苹方 UI-繁 | ✅ |
-| .PingFang UI Watch HK | .苹方 UI Watch-港 | ✅ |
-| .PingFang UI Watch JA | .苹方 UI Watch-日 | ✅ |
-| .PingFang UI Watch MO | .苹方 UI Watch-澳 | ✅ |
-| .PingFang UI Watch SC | .苹方 UI Watch-简 | ✅ |
-| .PingFang UI Watch TC | .苹方 UI Watch-繁 | ✅ |
-| .PingFang Watch HK | .苹方 Watch-港 | ✅ |
-| .PingFang Watch MO | .苹方 Watch-澳 | ✅ |
-| .PingFang Watch SC | .苹方 Watch-简 | ✅ |
-| .PingFang Watch TC | .苹方 Watch-繁 | ✅ |
 | AR PL UKai CN | 文鼎楷体 |  |
 | AR PL UMing CN | 文鼎明体 |  |
 | Adobe Fan Heiti Std | Adobe 繁黑體 Std | ✅ |
@@ -263,6 +254,7 @@ python validate.py cjk-font-names.json --faces
 | Alibaba Health Font 2.0 CN | 阿里健康体2.0 中文 | ✅ |
 | Alibaba PuHuiTi 3.0 | 阿里巴巴普惠体 3.0 |  |
 | Apple SD Gothic Neo | Apple SD 고딕 Neo |  |
+| Apple SD Gothic NeoI | Apple SD 산돌고딕 Neo | ✅ |
 | BM Dohyeon | 배달의민족 도현 | ✅ |
 | BM Hanna 11yrs Old | 배달의민족 한나는 열한살 | ✅ |
 | BM Hanna Air | 배달의민족 한나체 Air | ✅ |
@@ -426,8 +418,22 @@ python validate.py cjk-font-names.json --faces
 | Pangmenzhengdaoqingsongti | 庞门正道轻松体 | ✅ |
 | PingFang HK | 苹方-港 | ✅ |
 | PingFang MO | 苹方-澳 | ✅ |
-| PingFang SC | 苹方 |  |
-| PingFang TC | 苹方（繁体） |  |
+| PingFang SC | 苹方-简 | ✅ |
+| PingFang TC | 苹方-繁 | ✅ |
+| PingFang UI HK | 苹方 UI-港 | ✅ |
+| PingFang UI JA | 苹方 UI-日 | ✅ |
+| PingFang UI MO | 苹方 UI-澳 | ✅ |
+| PingFang UI SC | 苹方 UI-简 | ✅ |
+| PingFang UI TC | 苹方 UI-繁 | ✅ |
+| PingFang UI Watch HK | 苹方 UI Watch-港 | ✅ |
+| PingFang UI Watch JA | 苹方 UI Watch-日 | ✅ |
+| PingFang UI Watch MO | 苹方 UI Watch-澳 | ✅ |
+| PingFang UI Watch SC | 苹方 UI Watch-简 | ✅ |
+| PingFang UI Watch TC | 苹方 UI Watch-繁 | ✅ |
+| PingFang Watch HK | 苹方 Watch-港 | ✅ |
+| PingFang Watch MO | 苹方 Watch-澳 | ✅ |
+| PingFang Watch SC | 苹方 Watch-简 | ✅ |
+| PingFang Watch TC | 苹方 Watch-繁 | ✅ |
 | RTWS DingDing Demo | 造字工房丁丁体演示版 | ✅ |
 | RTWS ShangGothic G0v1 | 造字工房尚黑 G0v1 | ✅ |
 | RTWS YueGothic Trial | 造字工房悦黑体验版 | ✅ |
@@ -488,19 +494,7 @@ python validate.py cjk-font-names.json --faces
 | lianmengqiyilushuaizhengruiheiti | 联盟起艺卢帅正锐黑体 | ✅ |
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
-> 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证| ✅ |
-## 拓展方案
-
-### 静态表的定位：混合架构
-
-成熟产品通常把静态表与原生字体访问结合起来：
-
-```
-        ┌────────────────┐
-        │ 静态字体数据库   │   （本仓库：英文家族名 -> 本地化名）
-        └───────┬────────┘
-                │
-React Native JS ┴──────────────► 原生字体扫描器
+> 标记：`✅` = 系统 name 表验证；`✎` = 人工命名（系统无此中文名）；（空） = 跨平台/本机未验证扫描器
                                         │
                           ┌─────────────┴─────────────┐
                        Android                     iOS

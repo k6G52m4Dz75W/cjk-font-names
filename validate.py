@@ -411,6 +411,16 @@ def all_faces(path):
         if not (family or loc):
             continue
 
+        # Dot-prefixed family names (e.g. '.PingFang SC', '.SF NS') are Apple's
+        # system-private aliases used by system UI / `system-ui` — no program
+        # selects them by name and they are invisible to users. Strip the dot
+        # so they normalize to their real family ('.PingFang SC' -> 'PingFang
+        # SC'), matching how Chromium's font matching treats them. Same for the
+        # localized form.
+        family = family.lstrip(".")
+        if loc:
+            loc = loc.lstrip(".")
+
         weight = None
         variable = False
         try:
