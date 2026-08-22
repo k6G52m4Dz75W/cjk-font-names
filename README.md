@@ -6,6 +6,41 @@
 
 ## 更新日志
 
+### v1.10 — 2026-08-20
+- **常见中文字体家族的 UI 变体人工命名（`_manual` 扩充）。** 系统 name 表对这些
+  UI 变体仅有英文名，但中文读者常遇，故补充约定俗成中文名，沿用**同族已验证名 +
+  变体后缀**：
+  - `Microsoft YaHei UI` → 微软雅黑 UI（微软雅黑 + UI）
+  - `Microsoft JhengHei UI` → 微軟正黑體 UI（微軟正黑體 + UI）
+  - `Yu Gothic UI` → 游ゴシック UI（游ゴシック + UI）
+  - `MS UI Gothic` → MS UI ゴシック（ＭＳ ゴシック + UI 前缀）
+  不加：`Microsoft PhagsPa`（八思巴文符号）、`Segoe UI Symbol`（纯符号）、
+  HP/MS Reference 等边缘字体（无约定俗成中文名）。映射表 **150** 条 /
+  **64** validated / **6** manual。
+
+### v1.9 — 2026-08-20
+- **新增 `_manual` 溯源标记。** 区分"系统验证"与"人工改写"：`_validated` 里的
+  key 值来自系统 name 表（可信）；`_manual` 里的 key 值是**人工写的中文显示名**，
+  系统 name 表里没有——如 `Noto Sans SC` → 思源黑体（Noto Sans SC）、`Noto Serif
+  SC` → 思源宋体（Noto Serif SC）（name 表只有英文，中文名人工补充）。`_manual`
+  的 key 不进入 `_validated`，校验时豁免（不报 mismatch），全量严格对照确认
+  0 mismatch、无回退。`validate.py` 输出报告显示 manual 数。
+
+### v1.8 — 2026-08-20
+- **`--faces` 输出全部 face。** 移除 CJK 过滤——现在打印 `queryLocalFonts()`
+  返回的**每个** face（573 条，含西文 Arial/Calibri/Segoe UI 等），与浏览器 API
+  逐条对应（此前只显示 194 条 CJK/可变 face）。
+
+### v1.7 — 2026-08-20
+- **统一映射表 key 标准 = queryLocalFonts 的 `family`（nameID 16 typographic
+  优先，nameID 1 兜底），一以贯之。** 删除 18 条旧标准残留 key（带变体后缀的
+  Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E，以及中文名作 key
+  的 `寒蝉全圆体`）——它们源自 v1.3 用 nameID 1（带后缀）做 key，queryLocalFonts
+  永远不会以这些名字返回 `family`，属死数据。**清空 `_validated` 并按新标准
+  全量重验**：映射表 **146** 条 / **64** validated，0 mismatch。变体信息（字重/
+  风格）改由消费方（ReadAny）用 queryLocalFonts 的 `style`/`fullName` 字段处理，
+  不再塞进映射表 key。
+
 ### v1.6 — 2026-08-20
 - **变体级（face）枚举对齐 `queryLocalFonts()`。** 重写枚举核心为
   `all_faces()`：每个 face 报告 `family`（nameID 16 typographic 家族名）、
@@ -27,31 +62,6 @@
 - 数据修正：`Alibaba Health Font 2.0 CN` 对齐系统实际本地化名；补充
   `ChillRoundF`（寒蝉全圆体）、`Coca-Cola Care Font`（可口可乐在乎体）、
    `FZFW Qing Yin TiS`（方正FW轻吟体 简）base key。
-- **统一映射表 key 标准 = queryLocalFonts 的 `family`（nameID 16 typographic
-  优先，nameID 1 兜底），一以贯之。** 删除 18 条旧标准残留 key（带变体后缀的
-  Light/Bold/Medium/DemiBold/SemiBold/Thin/45 R/85 B/KaiTi/E，以及中文名作 key
-  的 `寒蝉全圆体`）——它们源自 v1.3 用 nameID 1（带后缀）做 key，queryLocalFonts
-  永远不会以这些名字返回 `family`，属死数据。**清空 `_validated` 并按新标准
-  全量重验**：映射表 **146** 条 / **64** validated，0 mismatch。变体信息（字重/
-  风格）改由消费方（ReadAny）用 queryLocalFonts 的 `style`/`fullName` 字段处理，
-  不再塞进映射表 key。
-- **新增 `_manual` 溯源标记。** 区分"系统验证"与"人工改写"：`_validated` 里的
-  key 值来自系统 name 表（可信）；`_manual` 里的 key 值是**人工写的中文显示名**，
-  系统 name 表里没有。两类：
-  - **无中文名的可变字体**：`Noto Sans SC` → 思源黑体（Noto Sans SC）、
-    `Noto Serif SC` → 思源宋体（Noto Serif SC）（name 表只有英文，中文名人工补充）。
-  - **常见中文字体家族的 UI 变体**（系统仅存英文名，读者常遇）：`Microsoft YaHei
-    UI` → 微软雅黑 UI、`Microsoft JhengHei UI` → 微軟正黑體 UI、`Yu Gothic UI` →
-    游ゴシック UI、`MS UI Gothic` → MS UI ゴシック。命名沿用同族已验证名 + 变体
-    后缀（微软雅黑 + UI、微軟正黑體 + UI、游ゴシック + UI、ＭＳ ゴシック → MS UI
-    ゴシック）。`Microsoft PhagsPa`（八思巴文）、`Segoe UI Symbol`（纯符号）、
-    HP/MS Reference 等边缘字体**不加**（无约定俗成中文名或非中文读者所需）。
-  `_manual` 的 key 不进入 `_validated`，校验时豁免（不报 mismatch），全量严格
-  对照确认 0 mismatch、无回退。映射表 **150** 条 / **64** validated /
-  **6** manual。
-- **`--faces` 输出全部 face。** 移除 CJK 过滤——现在打印 `queryLocalFonts()`
-  返回的**每个** face（573 条，含西文 Arial/Calibri/Segoe UI 等），与浏览器 API
-  逐条对应（此前只显示 194 条 CJK/可变 face）。
 
 ### v1.5 — 2026-08-17
 - **读取方正"字加" `activation.json` 作为权威字体来源。** 位于
