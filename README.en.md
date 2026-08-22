@@ -541,6 +541,7 @@ platform's localized names.
 | 迷你简胖娃 | 迷你简胖娃 | ✅ |
 
 > Mark: `✅` = verified from a system name table; `✎` = hand-written name (the system has no such CJK name); (blank) = cross-platform / not verified here
+
 ## Extension
 
 ### Where the map fits: a hybrid architecture
